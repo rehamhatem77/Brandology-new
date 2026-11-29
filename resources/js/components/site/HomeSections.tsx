@@ -1,11 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
-import { HOME_EXTRA } from '@/Data/home-extra';
-import { PHOTO } from '@/Data/images';
-import { useLang } from '@/lib/site/i18n';
-import { gsap, prefersReduced, tilt, untilt } from '@/lib/site/reveals';
-import type { PlateData } from '@/types/site';
-import { PlateShape } from '@/components/site/Cards';
+import ServiceIcon from '@/components/site/ServiceIcon';
 import Ticker from '@/components/site/Ticker';
+import Title from '@/components/site/Typography';
 import {
     Button,
     Icon,
@@ -16,21 +12,22 @@ import {
     SectionHead,
     cx,
 } from '@/components/site/ui';
+import { useServices } from '@/lib/site/content';
+import { useLang } from '@/lib/site/i18n';
+import { gsap, prefersReduced, tilt, untilt } from '@/lib/site/reveals';
 
 /** Two tilted tapes that cross under the hero and lead into the About sheet. */
-export function Straps() {
-    const { lang } = useLang();
-    const x = HOME_EXTRA[lang];
+export function Straps({ top, bottom }: { top: string[]; bottom: string[] }) {
     return (
         <div
             aria-hidden="true"
             className="relative h-[190px] overflow-hidden bg-black md:h-[250px]"
         >
             <div className="absolute inset-x-[-6%] top-3 -rotate-[2.5deg] bg-orange text-black md:top-6">
-                <Ticker items={x.ticker2} reverse speed={22} />
+                <Ticker items={top} reverse speed={22} />
             </div>
             <div className="absolute inset-x-[-6%] top-[72px] rotate-[2deg] bg-white text-black md:top-[104px]">
-                <Ticker items={x.ticker} speed={34} />
+                <Ticker items={bottom} speed={34} />
             </div>
         </div>
     );
@@ -52,10 +49,28 @@ function Squiggle() {
     );
 }
 
+interface About {
+    eyebrow: string;
+    title: string;
+    text: string[];
+    cta: string;
+    cta2: string;
+    note: string;
+    captions: string[];
+}
+
 /** About: story + three polaroids that drop onto the table as you arrive. */
-export function AboutIntro() {
-    const { lang } = useLang();
-    const a = HOME_EXTRA[lang].about;
+export function AboutIntro({
+    content: a,
+    images,
+    ctaUrl,
+    cta2Url,
+}: {
+    content: About;
+    images: string[];
+    ctaUrl: string;
+    cta2Url: string;
+}) {
     const stack = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         if (prefersReduced() || !stack.current) return;
@@ -87,21 +102,14 @@ export function AboutIntro() {
                             <span className="eyebrow">{a.eyebrow}</span>
                         </div>
                         <div className="-mb-[.12em] overflow-hidden pb-[.12em]">
-                            <h2
-                                data-rise=""
-                                className="max-w-[14ch] text-h2 font-extrabold uppercase"
-                            >
+                            <Title data-rise="" className="max-w-[14ch]">
                                 {a.title}
-                            </h2>
+                            </Title>
                         </div>
                         <Squiggle />
                     </div>
                     {a.text.map((p) => (
-                        <p
-                            key={p}
-                            data-up=""
-                            className="max-w-[48ch] text-[clamp(17px,1.4vw,20px)] leading-relaxed text-dim"
-                        >
+                        <p key={p} data-up="" className="lead">
                             {p}
                         </p>
                     ))}
@@ -109,10 +117,10 @@ export function AboutIntro() {
                         data-up=""
                         className="flex flex-wrap items-center gap-4"
                     >
-                        <Button to="/about" variant="black" arrow>
+                        <Button to={ctaUrl} variant="black" arrow>
                             {a.cta}
                         </Button>
-                        <Button to="/services" variant="outline">
+                        <Button to={cta2Url} variant="outline">
                             {a.cta2}
                         </Button>
                     </div>
@@ -129,7 +137,7 @@ export function AboutIntro() {
                         className={cx(pol, 'start-0 top-4 w-[62%]')}
                     >
                         <Polaroid
-                            photo={PHOTO.teamMeeting}
+                            photo={images[0]}
                             rot={-6}
                             caption={a.captions[0]}
                         />
@@ -139,17 +147,17 @@ export function AboutIntro() {
                         className={cx(pol, 'end-0 top-0 z-10 w-[54%]')}
                     >
                         <Polaroid
-                            photo={PHOTO.pressMan}
+                            photo={images[1]}
                             rot={5}
                             caption={a.captions[1]}
                         />
                     </div>
                     <div
                         data-pol=""
-                        className={cx(pol, 'bottom-0 start-[20%] z-20 w-[58%]')}
+                        className={cx(pol, 'start-[20%] bottom-0 z-20 w-[58%]')}
                     >
                         <Polaroid
-                            photo={PHOTO.installer}
+                            photo={images[2]}
                             rot={-2}
                             caption={a.captions[2]}
                         />
@@ -160,77 +168,72 @@ export function AboutIntro() {
     );
 }
 
-const CARD: Record<
-    string,
-    { card: string; btn: string; badge: string; photo: number }
-> = {
-    digital: {
-        card: 'bg-orange text-black hover:bg-black hover:text-orange',
-        btn: 'bg-black text-orange group-hover:bg-orange group-hover:text-black',
-        badge: 'bg-white',
-        photo: PHOTO.laptopDesign,
-    },
-    print: {
-        card: 'bg-yellow text-black hover:bg-black hover:text-yellow',
-        btn: 'bg-black text-yellow group-hover:bg-yellow group-hover:text-black',
-        badge: 'bg-white',
-        photo: PHOTO.pressClose,
-    },
-    signs: {
-        card: 'bg-black text-white hover:bg-yellow hover:text-black',
-        btn: 'bg-yellow text-black group-hover:bg-black group-hover:text-yellow',
-        badge: 'bg-yellow',
-        photo: PHOTO.signHighVoltage,
-    },
+const ORANGE = {
+    card: 'bg-orange text-black hover:bg-black hover:text-orange',
+    btn: 'bg-black text-orange group-hover:bg-orange group-hover:text-black',
+};
+const YELLOW = {
+    card: 'bg-yellow text-black hover:bg-black hover:text-yellow',
+    btn: 'bg-black text-yellow group-hover:bg-yellow group-hover:text-black',
+};
+const BLACK = {
+    card: 'bg-black text-white hover:bg-yellow hover:text-black',
+    btn: 'bg-yellow text-black group-hover:bg-black group-hover:text-yellow',
 };
 
-/** Services: three cards fan in as you arrive, then change shape on hover and reveal their list. */
+/** The card colour chosen for each service. */
+const CARD = { orange: ORANGE, yellow: YELLOW, black: BLACK };
+
+/** Services: six cards in two rows. Each row fans in as you arrive; cards change shape on hover and reveal their list. */
 export function ServiceFan({
     eyebrow,
     title,
     lead,
-    plates,
 }: {
     eyebrow: string;
     title: string;
     lead: string;
-    plates: PlateData[];
 }) {
-    const { lang, ar, t } = useLang();
-    const x = HOME_EXTRA[lang];
+    const { __, ar } = useLang();
+    const services = useServices();
+    // rows of three, however many services there are
+    const rows = Array.from(
+        { length: Math.ceil(services.length / 3) },
+        (_, i) => services.slice(i * 3, i * 3 + 3),
+    );
     const grid = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         const mm = gsap.matchMedia();
         mm.add(
             '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
             () => {
-                const cards = gsap.utils.toArray<HTMLElement>(
-                        '[data-fan]',
-                        grid.current,
-                    ),
-                    dir = ar ? -1 : 1;
-                gsap.fromTo(
-                    cards,
-                    {
-                        x: (i: number) => (1 - i) * dir * 330,
-                        y: 90,
-                        rotate: (i: number) => (i - 1) * 9 * dir,
-                        scale: 0.92,
-                    },
-                    {
-                        x: 0,
-                        y: 0,
-                        rotate: 0,
-                        scale: 1,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: grid.current,
-                            start: 'top 92%',
-                            end: 'top 38%',
-                            scrub: 0.7,
-                        },
-                    },
-                );
+                const dir = ar ? -1 : 1;
+                gsap.utils
+                    .toArray<HTMLElement>('[data-fan-row]', grid.current)
+                    .forEach((row) => {
+                        gsap.fromTo(
+                            [...row.children],
+                            {
+                                x: (i: number) => (1 - i) * dir * 330,
+                                y: 90,
+                                rotate: (i: number) => (i - 1) * 9 * dir,
+                                scale: 0.92,
+                            },
+                            {
+                                x: 0,
+                                y: 0,
+                                rotate: 0,
+                                scale: 1,
+                                ease: 'none',
+                                scrollTrigger: {
+                                    trigger: row,
+                                    start: 'top 92%',
+                                    end: 'top 38%',
+                                    scrub: 0.7,
+                                },
+                            },
+                        );
+                    });
             },
         );
         return () => mm.revert();
@@ -238,78 +241,92 @@ export function ServiceFan({
     return (
         <Section tone="white" className="overflow-hidden">
             <SectionHead eyebrow={eyebrow} title={title} lead={lead} />
-            <div ref={grid} className="grid gap-6 lg:grid-cols-3">
-                {plates.map((p) => {
-                    const st = CARD[p.line];
-                    return (
-                        <L
-                            key={p.line}
-                            to={p.link}
-                            data-fan=""
-                            data-cursor={p.cta}
-                            onPointerMove={tilt}
-                            onPointerLeave={untilt}
-                            className={cx(
-                                'group relative isolate flex flex-col justify-between gap-6 overflow-hidden rounded-[64px_18px_64px_18px] p-5 no-underline transition-[border-radius,transform,background-color,color] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-2 hover:rotate-[-1.2deg] hover:rounded-[18px_64px_18px_64px] focus-visible:rounded-[18px_64px_18px_64px] md:p-6',
-                                st.card,
-                            )}
-                        >
-                            <div className="relative">
-                                <Photo
-                                    id={st.photo}
-                                    w={800}
-                                    h={560}
-                                    className="aspect-[16/11] rounded-[48px_12px_48px_12px] transition-[border-radius] duration-700 group-hover:rounded-[12px_48px_12px_48px] [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-110"
-                                />
-                                <span
+            {/* Below the lg breakpoint the row wrappers dissolve (contents) into one two-column grid. */}
+            <div
+                ref={grid}
+                className="grid gap-6 md:grid-cols-2 lg:grid-cols-1"
+            >
+                {rows.map((row, r) => (
+                    <div
+                        key={r}
+                        data-fan-row=""
+                        className="contents lg:grid lg:grid-cols-3 lg:gap-6"
+                    >
+                        {row.map((service) => {
+                            const st = CARD[service.cardStyle] ?? ORANGE;
+                            return (
+                                <L
+                                    key={service.id}
+                                    to={`/services/${service.id}`}
+                                    data-cursor={__('ui.view')}
+                                    onPointerMove={tilt}
+                                    onPointerLeave={untilt}
                                     className={cx(
-                                        'absolute -bottom-6 end-4 grid h-[76px] w-[76px] place-items-center rounded-full border-2 border-black shadow-[3px_3px_0_#16171c] transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110',
-                                        st.badge,
+                                        'group relative isolate flex flex-col justify-between gap-6 overflow-hidden rounded-[64px_18px_64px_18px] p-5 no-underline transition-[border-radius,transform,background-color,color] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-2 hover:rotate-[-1.2deg] hover:rounded-[18px_64px_18px_64px] focus-visible:rounded-[18px_64px_18px_64px] md:p-6',
+                                        st.card,
                                     )}
                                 >
-                                    <span className="origin-center scale-[.72]">
-                                        <PlateShape line={p.line} />
-                                    </span>
-                                </span>
-                            </div>
-                            <div className="grid gap-3 px-2">
-                                <h3 className="text-[clamp(24px,2.4vw,32px)] leading-[1.06] font-black uppercase rtl:normal-case">
-                                    {p.title}
-                                </h3>
-                                <p className="max-w-[34ch] text-[16px] leading-snug opacity-90">
-                                    {x.serviceText[p.line]}
-                                </p>
-                                <ul className="grid gap-1.5 overflow-hidden transition-all duration-500 ease-out group-hover:max-h-44 group-hover:opacity-100 group-focus-visible:max-h-44 group-focus-visible:opacity-100 [@media(hover:hover)]:max-h-0 [@media(hover:hover)]:opacity-0">
-                                    {p.items?.map((it, i) => (
-                                        <li
-                                            key={it}
-                                            style={{
-                                                transitionDelay: `${i * 70}ms`,
-                                            }}
-                                            className="flex items-center gap-3 text-[15px] font-semibold"
+                                    <div className="relative">
+                                        <Photo
+                                            src={service.image}
+                                            w={800}
+                                            h={560}
+                                            className="aspect-[16/11] rounded-[48px_12px_48px_12px] transition-[border-radius] duration-700 group-hover:rounded-[12px_48px_12px_48px] [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-110"
+                                        />
+                                        <span className="absolute end-4 -bottom-6 grid h-[76px] w-[76px] place-items-center rounded-full border-2 border-black bg-white shadow-[3px_3px_0_#16171c] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12">
+                                            <span className="origin-center scale-[.72]">
+                                                <ServiceIcon
+                                                    icon={service.icon}
+                                                />
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <div className="grid content-start gap-3 px-2">
+                                        <Title
+                                            level="panel"
+                                            as="h3"
+                                            className="font-black"
                                         >
-                                            <span className="h-2 w-2 rounded-full bg-current" />
-                                            {it}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                            <div className="flex items-center justify-between gap-3 px-2 pb-1">
-                                <span className="font-mono text-[13px] font-medium tracking-[.08em] uppercase rtl:font-arabic">
-                                    {t.common.line[p.line]}
-                                </span>
-                                <span
-                                    className={cx(
-                                        'grid h-14 w-14 shrink-0 place-items-center rounded-full transition-all duration-500 group-hover:-rotate-45 group-hover:scale-110',
-                                        st.btn,
-                                    )}
-                                >
-                                    <Icon.Arrow className="h-5 w-5" />
-                                </span>
-                            </div>
-                        </L>
-                    );
-                })}
+                                            {service.title}
+                                        </Title>
+                                        <p className="max-w-[34ch] text-[16px] leading-snug opacity-90">
+                                            {service.summary}
+                                        </p>
+                                        <ul className="grid gap-1.5 overflow-hidden transition-all duration-500 ease-out group-hover:max-h-44 group-hover:opacity-100 group-focus-visible:max-h-44 group-focus-visible:opacity-100 [@media(hover:hover)]:max-h-0 [@media(hover:hover)]:opacity-0">
+                                            {service.features
+                                                .slice(0, 4)
+                                                .map((item, i) => (
+                                                    <li
+                                                        key={item}
+                                                        style={{
+                                                            transitionDelay: `${i * 70}ms`,
+                                                        }}
+                                                        className="flex items-center gap-3 text-[15px] font-semibold"
+                                                    >
+                                                        <span className="h-2 w-2 shrink-0 rounded-full bg-current" />
+                                                        {item}
+                                                    </li>
+                                                ))}
+                                        </ul>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-3 px-2 pb-1">
+                                        <span className="font-mono text-[13px] font-medium tracking-[.08em] uppercase rtl:font-arabic">
+                                            {__('common.view')}
+                                        </span>
+                                        <span
+                                            className={cx(
+                                                'grid h-14 w-14 shrink-0 place-items-center rounded-full transition-all duration-500 group-hover:scale-110 group-hover:-rotate-45',
+                                                st.btn,
+                                            )}
+                                        >
+                                            <Icon.Arrow className="h-5 w-5" />
+                                        </span>
+                                    </div>
+                                </L>
+                            );
+                        })}
+                    </div>
+                ))}
             </div>
         </Section>
     );

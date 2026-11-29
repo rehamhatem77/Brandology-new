@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { Button, Icon, L, cx } from '@/components/site/ui';
+import { useSite } from '@/lib/site/content';
 import { useLang } from '@/lib/site/i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import MobileMenu from './MobileMenu';
@@ -10,8 +11,9 @@ import ThemeToggle from './ThemeToggle';
 
 /** Floating capsule header. It tucks away as you scroll down and returns as you scroll up. */
 export default function Navbar() {
-    const { t } = useLang();
+    const { __ } = useLang();
     const { url } = usePage();
+    const { settings } = useSite();
     const [open, setOpen] = useState(false);
     const [hidden, setHidden] = useState(false);
 
@@ -43,10 +45,10 @@ export default function Navbar() {
                 )}
             >
                 <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-3 rounded-full border border-ink-2 bg-black/95 ps-6 pe-2.5 text-white shadow-[0_12px_32px_rgba(0,0,0,.35)] backdrop-blur">
-                    <L to="/" aria-label="Brandology" className="shrink-0">
+                    <L to="/" aria-label={settings.name} className="shrink-0">
                         <img
-                            src="/logo.png"
-                            alt="Brandology Advertising Agency"
+                            src={settings.logo}
+                            alt={settings.name}
                             width="62"
                             height="46"
                             className="h-[42px] w-auto"
@@ -60,12 +62,12 @@ export default function Navbar() {
                             to="/quote"
                             className="hidden !min-h-11 !px-5 sm:inline-flex"
                         >
-                            {t.nav.quote}
+                            {__('nav.quote')}
                             <QuoteCount />
                         </Button>
                         <button
                             type="button"
-                            aria-label={t.nav.menu}
+                            aria-label={__('nav.menu')}
                             aria-expanded={open}
                             aria-controls="mobile-menu"
                             onClick={() => setOpen(true)}

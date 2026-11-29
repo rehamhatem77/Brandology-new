@@ -1,38 +1,43 @@
+import { useSignMeta, useSigns } from '@/lib/site/content';
 import { useEffect, useState } from 'react';
-import { MATERIALS, SECTORS, SIGN_TYPES, SIGNS } from '@/Data/content';
-import { ProductCard, SignArt, sizesFor } from '@/components/site/Cards';
+import { ProductCard, SignArt, defaultSize } from '@/components/site/Cards';
 import {
     CtaBand,
-    Crumbs,
+    PageHero,
     NotFound,
     Section,
     SectionHead,
     Tag,
-    usePageTitle,
 } from '@/components/site/ui';
 import { useLang } from '@/lib/site/i18n';
 import { useQuote } from '@/lib/site/quote';
 
-/** Props come from routes/site.php: /safety-signs/{code} */
+/** /safety-signs/{code} */
 export default function SignDetail({ code = '' }: { code?: string }) {
-    const { t, L: pick } = useLang();
+    const { __ } = useLang();
     const { add, toast } = useQuote();
-    const d = t.signDetail;
-    const s = SIGNS.find((x) => x.code === code.toUpperCase());
-    const [size, setSize] = useState('300×300 mm');
+    const signs = useSigns();
+    const meta = useSignMeta();
+    const d = __<Record<string, string>>('signs.detail');
+    const s = signs.find((x) => x.code === code.toUpperCase());
+    const [size, setSize] = useState(s ? defaultSize(s) : '');
     const [mat, setMat] = useState(s?.mats[0]);
     const [qty, setQty] = useState(1);
     useEffect(() => {
-        setSize('300×300 mm');
+        setSize(s ? defaultSize(s) : '');
         setMat(s?.mats[0]);
         setQty(1);
     }, [code]); // reset when moving to another sign
-    usePageTitle(s ? `${s.code} ${pick(s.name)}` : null);
     if (!s) return <NotFound back="/safety-signs" />;
 
-    const ty = SIGN_TYPES[s.type];
-    const related = SIGNS.filter((x) => x.type === s.type && x.code !== s.code)
-        .concat(SIGNS.filter((x) => x.type !== s.type))
+    const term = (list: typeof meta.types, id: string) =>
+        list.find((x) => x.id === id);
+    const type = term(meta.types, s.type);
+    const material = (id: string, part: 'label' | 'description' = 'label') =>
+        term(meta.materials, id)?.[part] ?? '';
+    const related = signs
+        .filter((x) => x.type === s.type && x.code !== s.code)
+        .concat(signs.filter((x) => x.type !== s.type))
         .slice(0, 4);
     const clampQty = (v: any) =>
         Math.max(1, Math.min(9999, Math.round(+v) || 1));
@@ -41,62 +46,52 @@ export default function SignDetail({ code = '' }: { code?: string }) {
         const q = clampQty(qty);
         setQty(q);
         add({ kind: 'sign', id: s.code, size, material: mat, qty: q });
-        toast(`${t.common.added}: ${s.code} × ${q}`);
+        toast(`${__('common.added')}: ${s.code} × ${q}`);
     };
     const rows = [
         [d.std, `ISO 7010 · ${s.code}`],
-        [d.type, pick(ty)],
-        [d.shape, pick(ty.shape)],
+        [d.type, type?.label],
+        [d.shape, type?.description],
         [
             d.mats,
             s.mats
-                .map(
-                    (m) => `${pick(MATERIALS[m])} — ${pick(MATERIALS[m].note)}`,
-                )
+                .map((m) => `${material(m)} — ${material(m, 'description')}`)
                 .join('\n'),
         ],
-        [d.sizes, sizesFor(s).join(' · ')],
-        [d.sectors, s.sec.map((x) => pick(SECTORS[x])).join(' · ')],
+        [d.sizes, s.sizes.join(' · ')],
+        [d.sectors, s.sec.map((x) => term(meta.sectors, x)?.label).join(' · ')],
         [d.fixing, d.fixingVal],
     ];
     const label = 'field-label';
 
     return (
         <>
-            <section className="bg-black text-white">
-                <div className="container-site pt-[112px] pb-24 md:pb-28">
-                    <Crumbs
-                        items={[
-                            [t.nav.home, '/'],
-                            [t.nav.signs, '/safety-signs'],
-                            [s.code],
-                        ]}
-                    />
-                </div>
-            </section>
-            <Section>
-                <div className="grid items-start gap-8 md:grid-cols-2 md:gap-16">
-                    <div className="relative grid aspect-square w-full max-w-[420px] place-items-center justify-self-center rounded-[10px] border border-line bg-surface2 md:sticky md:top-[100px] md:max-w-none">
+            <PageHero
+                compact
+                crumbs={[
+                    [__('nav.home'), '/'],
+                    [__('nav.signs'), '/safety-signs'],
+                    [s.code],
+                ]}
+                tag={<Tag color={type?.color}>{type?.label}</Tag>}
+                title={s.name}
+                lead={s.use}
+                actions={null}
+                visual={
+                    <div className="relative grid h-full w-full place-items-center rounded-[64px_18px_64px_18px] bg-white">
                         <SignArt
                             sign={s}
                             className="block h-[62%] w-[62%] [&>svg]:h-full [&>svg]:w-full"
                         />
-                        <span className="absolute start-4 bottom-4 bg-black px-3 py-2 font-mono text-[13px] text-yellow">
+                        <span className="absolute start-6 bottom-6 rounded-full bg-black px-4 py-2 font-mono text-[13px] text-yellow">
                             ISO 7010 · {s.code}
                         </span>
                     </div>
-                    <div className="grid min-w-0 gap-[22px]">
-                        <Tag line={s.type === 'warning' ? 'signs' : 'none'}>
-                            {pick(ty)}
-                        </Tag>
-                        <h1
-                            data-split=""
-                            className="text-h1-sm font-black uppercase"
-                        >
-                            {pick(s.name)}
-                        </h1>
-                        <p className="lead">{pick(s.use)}</p>
-
+                }
+            />
+            <Section>
+                <div className="grid items-start gap-8 md:grid-cols-2 md:gap-16">
+                    <div className="grid min-w-0 content-start gap-[22px]">
                         <form
                             onSubmit={submit}
                             className="grid items-end gap-4 rounded-[10px] border-2 border-fg p-6 sm:grid-cols-2"
@@ -111,7 +106,7 @@ export default function SignDetail({ code = '' }: { code?: string }) {
                                     value={size}
                                     onChange={(e) => setSize(e.target.value)}
                                 >
-                                    {sizesFor(s).map((z) => (
+                                    {s.sizes.map((z) => (
                                         <option key={z}>{z}</option>
                                     ))}
                                 </select>
@@ -128,12 +123,12 @@ export default function SignDetail({ code = '' }: { code?: string }) {
                                 >
                                     {s.mats.map((m) => (
                                         <option key={m} value={m}>
-                                            {pick(MATERIALS[m])}
+                                            {material(m)}
                                         </option>
                                     ))}
                                 </select>
                                 <small className="min-h-[1.2em] text-[13px] text-dim">
-                                    {pick(MATERIALS[mat as string]?.note)}
+                                    {mat ? material(mat, 'description') : ''}
                                 </small>
                             </div>
                             <div className="grid gap-2">
@@ -180,11 +175,12 @@ export default function SignDetail({ code = '' }: { code?: string }) {
                                 type="submit"
                                 className="min-h-12 rounded-[10px] bg-orange px-6 font-display text-[15px] font-bold tracking-[.04em] text-black uppercase hover:bg-yellow rtl:font-arabic"
                             >
-                                {t.common.add}
+                                {__('common.add')}
                             </button>
                         </form>
                         <p className="text-sm text-dim">{d.custom}</p>
-
+                    </div>
+                    <div className="min-w-0">
                         <table className="w-full border-collapse text-[15px]">
                             <caption className="pb-2.5 text-start font-mono text-xs tracking-[.12em] text-dim uppercase rtl:font-arabic">
                                 {d.details}

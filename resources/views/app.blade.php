@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,11 +22,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #f5f5f3;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #14151a;
             }
         </style>
 
@@ -43,13 +43,33 @@
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        {{-- Search-engine and sharing tags of public pages, written by the server for crawlers --}}
+        @php($seo = $page['props']['seo'] ?? null)
+        @if ($seo)
+            <meta name="description" content="{{ $seo['description'] }}">
+            <meta name="keywords" content="{{ $seo['keywords'] }}">
+            <meta name="robots" content="{{ $seo['noIndex'] ? 'noindex, nofollow' : 'index, follow' }}">
+            <link rel="canonical" href="{{ $seo['canonical'] }}">
+            @foreach ($seo['alternates'] as $code => $address)
+                <link rel="alternate" hreflang="{{ $code }}" href="{{ $address }}">
+            @endforeach
+            <meta property="og:type" content="website">
+            <meta property="og:title" content="{{ $seo['ogTitle'] }}">
+            <meta property="og:description" content="{{ $seo['ogDescription'] }}">
+            <meta property="og:url" content="{{ $seo['canonical'] }}">
+            <meta property="og:locale" content="{{ app()->getLocale() === 'ar' ? 'ar_EG' : 'en_US' }}">
+            @if ($seo['image'])
+                <meta property="og:image" content="{{ $seo['image'] }}">
+                <meta name="twitter:card" content="summary_large_image">
+            @endif
+        @endif
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $seo['title'] ?? config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
         {{-- The public site opens with the preloader; app screens (auth, settings, dashboard) do not. --}}
-        @unless (\Illuminate\Support\Str::startsWith($page['component'] ?? '', ['auth/', 'settings/', 'dashboard']))
+        @unless (\Illuminate\Support\Str::startsWith($page['component'] ?? '', ['auth/', 'settings/', 'admin/']))
             @include('partials.preloader')
         @endunless
 

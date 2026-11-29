@@ -1,39 +1,38 @@
 import { Icon } from '@/components/site/ui';
-import { CONFIG } from '@/Data/config';
+import { useSite } from '@/lib/site/content';
 
-const link =
-    'grid h-11 w-11 place-items-center rounded-full border border-ink-2 transition-colors hover:border-orange hover:bg-orange hover:text-black';
+const NETWORKS = [
+    ['facebook', 'Facebook', Icon.Facebook],
+    ['instagram', 'Instagram', Icon.Instagram],
+    ['linkedin', 'LinkedIn', Icon.LinkedIn],
+] as const;
 
-export default function SocialLinks() {
+/** Links to the social pages that have an address in the settings. */
+export default function SocialLinks({
+    className = 'mt-5',
+    rounded = 'rounded-full hover:bg-orange hover:text-black',
+}: {
+    className?: string;
+    rounded?: string;
+}) {
+    const { social } = useSite().settings;
+
     return (
-        <div className="mt-5 flex gap-2.5">
-            <a
-                className={link}
-                href={CONFIG.social.facebook}
-                target="_blank"
-                rel="noopener"
-                aria-label="Facebook"
-            >
-                <Icon.Facebook />
-            </a>
-            <a
-                className={link}
-                href={CONFIG.social.instagram}
-                target="_blank"
-                rel="noopener"
-                aria-label="Instagram"
-            >
-                <Icon.Instagram />
-            </a>
-            <a
-                className={link}
-                href={CONFIG.social.linkedin}
-                target="_blank"
-                rel="noopener"
-                aria-label="LinkedIn"
-            >
-                <Icon.LinkedIn />
-            </a>
+        <div className={`flex gap-2.5 ${className}`}>
+            {NETWORKS.map(([key, name, Mark]) =>
+                social[key] ? (
+                    <a
+                        key={key}
+                        className={`grid h-11 w-11 place-items-center border border-ink-2 transition-colors hover:border-orange ${rounded}`}
+                        href={social[key]}
+                        target="_blank"
+                        rel="noopener"
+                        aria-label={name}
+                    >
+                        <Mark />
+                    </a>
+                ) : null,
+            )}
         </div>
     );
 }

@@ -57,8 +57,14 @@ const QuoteContext = createContext<QuoteApi>(null as unknown as QuoteApi);
 
 /** Quote list (stored in this browser, shared by English and Arabic) + toast messages. */
 export function QuoteProvider({ children }: { children: ReactNode }) {
+    // lists saved before printing and packaging became one service still point at "packaging"
     const [items, setItems] = useState<QuoteItem[]>(() =>
-        read<QuoteItem[]>(KEY, []),
+        read<QuoteItem[]>(KEY, []).map((i) => ({
+            ...i,
+            id: i.kind === 'service' && i.id === 'packaging' ? 'print' : i.id,
+            // materials used to be stored with a capital letter
+            material: i.material?.toLowerCase(),
+        })),
     );
     const [toastMsg, setToastMsg] = useState('');
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

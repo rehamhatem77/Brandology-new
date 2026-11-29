@@ -1,10 +1,16 @@
 import { Link } from '@inertiajs/react';
 import { cx } from '@/components/site/ui';
+import { useSite } from '@/lib/site/content';
 import { useLang } from '@/lib/site/i18n';
 
 /** Switches between the English and Arabic version of the current page. */
 export default function LanguageSwitcher() {
-    const { t, otherHref, ar } = useLang();
+    const { otherHref, ar } = useLang();
+    const other = useSite().languages.find(
+        (l) => l.code === (ar ? 'en' : 'ar'),
+    );
+    // switched off in the dashboard
+    if (!other) return null;
     return (
         <Link
             href={otherHref}
@@ -15,7 +21,7 @@ export default function LanguageSwitcher() {
                 ar ? 'font-body' : 'font-arabic',
             )}
         >
-            {t.nav.other}
+            {other.native_name}
         </Link>
     );
 }

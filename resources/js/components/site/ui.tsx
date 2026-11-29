@@ -1,5 +1,4 @@
 import {
-    useEffect,
     useState,
     type ComponentProps,
     type CSSProperties,
@@ -7,46 +6,12 @@ import {
     type ReactNode,
 } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { PHOTO, px } from '@/Data/images';
+import { sized } from '@/Data/images';
+import Title, { TITLE } from '@/components/site/Typography';
+import { useServices } from '@/lib/site/content';
 import { useLang } from '@/lib/site/i18n';
 import { useTransition } from '@/lib/site/transition';
 
-/** Placeholder photo for a content seed. Seeds map to fitting stock photos; unknown seeds fall back to a random one. */
-const SEED_PHOTO: Record<string, number> = {
-    'p-retail': PHOTO.shelves,
-    'p-offshore': PHOTO.platformRig,
-    'p-oilfield': PHOTO.platformSunset,
-    'p-solar': PHOTO.solarRows,
-    'p-dairy': PHOTO.boxLabel,
-    'p-identity': PHOTO.pantoneFan,
-    'p-catalog': PHOTO.oldPress,
-    'p-pos': PHOTO.aisles,
-    'p-realestate': PHOTO.cairoSkyline,
-    'svc-brochure': PHOTO.pressClose,
-    'svc-identity': PHOTO.swatchHands,
-    'svc-photo': PHOTO.studioDesk,
-    'svc-pos': PHOTO.shelvesColour,
-    'svc-safety': PHOTO.exitHall,
-    'svc-social': PHOTO.laptopDesign,
-    'svc-web': PHOTO.designerIMac,
-    b1: PHOTO.exitHall,
-    b2: PHOTO.swatchMeeting,
-    b3: PHOTO.pressMan,
-    b4: PHOTO.platformsAerial,
-    b5: PHOTO.tablet,
-    b6: PHOTO.boxKraft,
-    'brandology-studio': PHOTO.teamTable,
-    'industrial-site': PHOTO.platformSunset,
-    'sign-factory': PHOTO.workshop,
-    'cs-hero': PHOTO.platformRig,
-    'cs-g1': PHOTO.platformsAerial,
-    'cs-g2': PHOTO.exitDark,
-    'cs-g3': PHOTO.evacuation,
-};
-export const img = (seed: string, w = 900, h = 680) =>
-    SEED_PHOTO[seed]
-        ? px(SEED_PHOTO[seed], w, h)
-        : `https://picsum.photos/seed/${seed}/${w}/${h}`;
 export const cx = (...c: Array<string | false | null | undefined>) =>
     c.filter(Boolean).join(' ');
 
@@ -156,6 +121,16 @@ export function L({
     const tr = useTransition(),
         { url } = usePage();
     const pathname = url.split(/[?#]/)[0];
+    // an address elsewhere (https, mailto, tel) is an ordinary link
+    if (!to.startsWith('/')) {
+        return (
+            <a
+                href={to}
+                onClick={onClick as ComponentProps<'a'>['onClick']}
+                {...(props as ComponentProps<'a'>)}
+            />
+        );
+    }
     const href = loc(to);
     const click: ComponentProps<typeof Link>['onClick'] = (e) => {
         onClick?.(e);
@@ -179,7 +154,7 @@ export function L({
 
 /* ---------- Photos ---------- */
 interface PhotoProps {
-    id: number;
+    src: string | null | undefined;
     w?: number;
     h?: number;
     alt?: string;
@@ -188,9 +163,9 @@ interface PhotoProps {
     style?: CSSProperties;
     reveal?: boolean;
 }
-/** Placeholder stock photo with a graceful fallback. `reveal` opens it from a cropped frame on scroll. */
+/** A picture with a graceful fallback. `reveal` opens it from a cropped frame on scroll. */
 export function Photo({
-    id,
+    src,
     w = 900,
     h,
     alt = '',
@@ -206,9 +181,9 @@ export function Photo({
             data-img={reveal ? '' : undefined}
             className={cx('relative overflow-hidden bg-black/10', className)}
         >
-            {!bad && (
+            {!bad && src && (
                 <img
-                    src={px(id, w, h)}
+                    src={sized(src, w, h)}
                     alt={alt}
                     loading={eager ? 'eager' : 'lazy'}
                     decoding="async"
@@ -225,7 +200,7 @@ export function Polaroid({
     rot = 0,
     className,
 }: {
-    photo: number;
+    photo: string | null | undefined;
     caption?: string;
     rot?: number;
     className?: string;
@@ -239,7 +214,7 @@ export function Polaroid({
             )}
         >
             <Photo
-                id={photo}
+                src={photo}
                 w={560}
                 h={600}
                 className="aspect-[14/15] rounded-[6px]"
@@ -328,26 +303,36 @@ export function ArrowLink({
 }
 
 /* ---------- Labels ---------- */
-const tagColors: Record<string, string> = {
-    digital: 'bg-blue text-white',
-    print: 'bg-green text-white',
-    signs: 'bg-yellow text-black',
+/** Tag colours; each service (and blog category) picks one in the dashboard. */
+export const tagColors: Record<string, string> = {
+    blue: 'bg-blue text-white',
+    orange: 'bg-orange text-black',
+    signal: 'bg-signal text-black',
+    green: 'bg-green text-white',
+    yellow: 'bg-yellow text-black',
+    grey: 'bg-grey-200 text-black',
     none: 'bg-fg/10 text-fg',
 };
 export function Tag({
-    line = 'none',
+    service,
+    color,
     children,
     className,
 }: {
-    line?: string;
+    /** a service slug: the tag takes that service's colour */
+    service?: string;
+    color?: string | null;
     children: ReactNode;
     className?: string;
 }) {
+    const services = useServices();
+    const tone =
+        color ?? services.find((x) => x.id === service)?.color ?? 'none';
     return (
         <span
             className={cx(
                 'inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-xs uppercase tracking-[.08em] rtl:font-arabic rtl:normal-case',
-                tagColors[line] || tagColors.none,
+                tagColors[tone] || tagColors.none,
                 className,
             )}
         >
@@ -423,12 +408,7 @@ export function SectionHead({
                 )}
                 {title && (
                     <div className="-mb-[.12em] overflow-hidden pb-[.12em]">
-                        <h2
-                            data-rise=""
-                            className="text-h2 font-extrabold uppercase"
-                        >
-                            {title}
-                        </h2>
+                        <Title data-rise="">{title}</Title>
                     </div>
                 )}
                 {lead && (
@@ -463,55 +443,130 @@ export function Crumbs({ items }: { items: Array<[string, string?]> }) {
     );
 }
 
-/** Inner-page banner: black, soft halftone + orange orb, title rises in. The next section lifts over its bottom. */
+/** The visual half of an inner hero: a photo in the site's morphing frame with an orange orb behind it. */
+function HeroPhoto({ src }: { src: string }) {
+    return (
+        <div className="group relative h-full w-full">
+            <span
+                aria-hidden="true"
+                className="absolute -end-3 -top-3 h-2/3 w-2/3 rounded-full bg-orange transition-transform duration-700 group-hover:scale-110"
+            />
+            <Photo
+                src={src}
+                w={1040}
+                h={1040}
+                eager
+                className="h-full w-full rounded-[64px_18px_64px_18px] transition-[border-radius] duration-700 group-hover:rounded-[18px_64px_18px_64px] [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-105"
+            />
+            <span
+                aria-hidden="true"
+                className="dots pointer-events-none absolute -start-4 -bottom-4 h-24 w-40 text-yellow opacity-70"
+            />
+        </div>
+    );
+}
+
+/**
+ * Hero of every inner page. Same layout, spacing and type as the Homepage hero:
+ * label, headline, lead and buttons on one side, a visual on the other (mirrored in Arabic).
+ */
 export function PageHero({
     crumbs,
+    eyebrow,
+    tag,
     title,
     lead,
+    actions,
+    photo,
+    visual,
+    compact,
     children,
-    small,
 }: {
     crumbs?: Array<[string, string?]>;
+    eyebrow?: string;
+    /** a coloured Tag shown above the headline */
+    tag?: ReactNode;
     title: ReactNode;
     lead?: string;
-    children?: { before?: ReactNode; after?: ReactNode };
-    small?: boolean;
+    /** buttons under the lead; leave out for the default pair, pass null for none */
+    actions?: ReactNode;
+    photo?: string | null;
+    visual?: ReactNode;
+    /** smaller headline for long generated titles */
+    compact?: boolean;
+    children?: ReactNode;
 }) {
+    const { __ } = useLang();
+    const buttons =
+        actions === undefined ? (
+            <>
+                <Button to="/quote" arrow>
+                    {__('nav.quote')}
+                </Button>
+                <Button to="/projects" variant="outlineDark">
+                    {__('common.exploreWork')}
+                </Button>
+            </>
+        ) : (
+            actions
+        );
     return (
-        <section className="relative overflow-hidden bg-black text-white">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-orange/90 md:h-[26rem] md:w-[26rem]"
-            />
-            <div
-                aria-hidden="true"
-                className="dots pointer-events-none absolute start-6 bottom-10 hidden h-40 w-64 text-yellow opacity-30 md:block"
-            />
-            <div className="container-site relative grid gap-5 pt-[128px] pb-28 md:pt-[168px] md:pb-36">
-                {crumbs && (
-                    <div data-hero-item="">
-                        <Crumbs items={crumbs} />
-                    </div>
-                )}
-                {children?.before && (
-                    <div data-hero-item="">{children.before}</div>
-                )}
-                <h1
-                    data-hero-title=""
-                    className={cx(
-                        'max-w-[18ch] font-black uppercase',
-                        small ? 'text-h1-sm' : 'text-h1',
+        <section className="on-dark overflow-hidden bg-black text-white">
+            <div className="container-site grid items-center gap-10 pt-32 pb-24 md:grid-cols-[1.15fr_.85fr] md:pt-44 md:pb-36">
+                <div className="min-w-0">
+                    {crumbs && (
+                        <div data-hero-item="" className="mb-5">
+                            <Crumbs items={crumbs} />
+                        </div>
                     )}
-                >
-                    {title}
-                </h1>
-                {lead && (
-                    <p data-hero-item="" className="lead text-grey-400">
-                        {lead}
-                    </p>
-                )}
-                {children?.after && (
-                    <div data-hero-item="">{children.after}</div>
+                    {eyebrow && (
+                        <div data-hero-item="">
+                            <Eyebrow>{eyebrow}</Eyebrow>
+                        </div>
+                    )}
+                    {tag && (
+                        <div data-hero-item="" className="mt-4">
+                            {tag}
+                        </div>
+                    )}
+                    <h1
+                        data-hero-title=""
+                        className={cx(
+                            'mt-5',
+                            TITLE[compact ? 'article' : 'hero'],
+                        )}
+                    >
+                        {title}
+                    </h1>
+                    {lead && (
+                        <p
+                            data-hero-item=""
+                            className="lead mt-6 text-grey-400"
+                        >
+                            {lead}
+                        </p>
+                    )}
+                    {buttons && (
+                        <div
+                            data-hero-item=""
+                            className="mt-10 flex flex-wrap gap-3.5"
+                        >
+                            {buttons}
+                        </div>
+                    )}
+                    {children && (
+                        <div data-hero-item="" className="mt-8">
+                            {children}
+                        </div>
+                    )}
+                </div>
+                {(visual || photo) && (
+                    <div
+                        data-hero-item=""
+                        className="-order-1 aspect-square w-full max-w-[300px] justify-self-center md:order-none md:max-w-[480px] md:justify-self-end"
+                    >
+                        {visual ?? <HeroPhoto src={photo as string} />}
+                    </div>
                 )}
             </div>
         </section>
@@ -538,12 +593,9 @@ export function CtaBand({
             />
             <div className="container-site relative flex flex-wrap items-end justify-between gap-8 pt-28 pb-24 md:pt-40 md:pb-32">
                 <div className="-mb-[.12em] overflow-hidden pb-[.12em]">
-                    <h2
-                        data-rise=""
-                        className="max-w-[16ch] text-h2 font-extrabold uppercase"
-                    >
+                    <Title data-rise="" className="max-w-[16ch]">
                         {title}
-                    </h2>
+                    </Title>
                 </div>
                 <Button to={to} variant="black" arrow>
                     {btn}
@@ -651,19 +703,13 @@ export function Chips({
 }
 
 export function NotFound({ back }: { back: string }) {
-    const { t } = useLang();
+    const { __ } = useLang();
     return (
         <Section>
             <div className="grid justify-items-start gap-5">
-                <h2 className="text-3xl font-extrabold">{t.common.notFound}</h2>
-                <Button to={back}>{t.common.back}</Button>
+                <Title level="panel">{__('common.notFound')}</Title>
+                <Button to={back}>{__('common.back')}</Button>
             </div>
         </Section>
     );
-}
-
-export function usePageTitle(title: string | null) {
-    useEffect(() => {
-        document.title = title ? `${title} | Brandology` : 'Brandology';
-    }, [title]);
 }

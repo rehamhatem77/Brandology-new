@@ -23,35 +23,31 @@ export const whenReady = (): Promise<unknown> =>
 export function initReveals(root: HTMLElement | null): () => void {
     if (!root || prefersReduced()) return () => {};
     const ctx = gsap.context(() => {
-        gsap.utils
-            .toArray<HTMLElement>('[data-rise]', root)
-            .forEach((el) =>
-                gsap.from(el, {
-                    yPercent: 108,
-                    duration: 1.1,
-                    ease: 'power4.out',
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 92%',
-                        once: true,
-                    },
-                }),
-            );
-        gsap.utils
-            .toArray<HTMLElement>('[data-up]', root)
-            .forEach((el) =>
-                gsap.from(el, {
-                    y: 36,
-                    autoAlpha: 0,
-                    duration: 0.9,
-                    ease: 'power3.out',
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 92%',
-                        once: true,
-                    },
-                }),
-            );
+        gsap.utils.toArray<HTMLElement>('[data-rise]', root).forEach((el) =>
+            gsap.from(el, {
+                yPercent: 108,
+                duration: 1.1,
+                ease: 'power4.out',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 92%',
+                    once: true,
+                },
+            }),
+        );
+        gsap.utils.toArray<HTMLElement>('[data-up]', root).forEach((el) =>
+            gsap.from(el, {
+                y: 36,
+                autoAlpha: 0,
+                duration: 0.9,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 92%',
+                    once: true,
+                },
+            }),
+        );
         gsap.utils
             .toArray<HTMLElement>('[data-stag]', root)
             .forEach((group) => {
@@ -69,25 +65,23 @@ export function initReveals(root: HTMLElement | null): () => void {
                     },
                 });
             });
-        gsap.utils
-            .toArray<HTMLElement>('[data-img]', root)
-            .forEach((el) =>
-                gsap.fromTo(
-                    el,
-                    { clipPath: 'inset(12% 12% 12% 12% round 48px)' },
-                    {
-                        clipPath: 'inset(0% 0% 0% 0% round 0px)',
-                        duration: 1.3,
-                        ease: 'power3.out',
-                        clearProps: 'clipPath',
-                        scrollTrigger: {
-                            trigger: el,
-                            start: 'top 92%',
-                            once: true,
-                        },
+        gsap.utils.toArray<HTMLElement>('[data-img]', root).forEach((el) =>
+            gsap.fromTo(
+                el,
+                { clipPath: 'inset(12% 12% 12% 12% round 48px)' },
+                {
+                    clipPath: 'inset(0% 0% 0% 0% round 0px)',
+                    duration: 1.3,
+                    ease: 'power3.out',
+                    clearProps: 'clipPath',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 92%',
+                        once: true,
                     },
-                ),
-            );
+                },
+            ),
+        );
     }, root);
     return () => ctx.revert();
 }

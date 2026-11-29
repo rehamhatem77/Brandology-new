@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +46,10 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/** A person with one of the built-in roles. Run $this->seed() first. */
+function member(string $role = 'super-admin'): User
 {
-    // ..
+    return User::factory()->create([
+        'role_id' => Role::query()->where('slug', $role)->value('id'),
+    ]);
 }

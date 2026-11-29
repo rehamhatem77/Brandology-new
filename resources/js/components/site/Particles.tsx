@@ -1,128 +1,241 @@
 import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useLang } from '@/lib/site/i18n';
-import { initHeroRing } from '@/lib/site/motion';
+import RingText from '@/components/site/RingText';
+import { cx } from '@/components/site/ui';
+import { LOGO_DOTS, LOGO_DOT_COLORS, LOGO_RING_CENTRE } from '@/Data/logo-dots';
+import { whenReady } from '@/lib/site/reveals';
 
-// Hero mark: Three.js 3D dot ring (loaded on demand); falls back to the 2D canvas ring
-// when WebGL is unavailable or the visitor prefers reduced motion.
-export default function Particles({ className }: any) {
-    const ref = useRef(null);
-    const { ar } = useLang();
+const ART = 1000;
+/** Share of its box the collected mark fills. */
+const FILL = 0.96;
+/** How far every dot steps out from the middle, to widen the inside of the O. */
+const OPEN = 55;
+/** A touch of extra size so the widened ring stays as dense as the logo. */
+const GROW = 1.04;
+/** Radius of the empty circle inside the logo's O, measured around HOLE_Y. */
+const HOLE = 211;
+const HOLE_Y = 612;
+
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+/** Fixed pseudo-random numbers, so every dot spreads the same way each time. */
+const noise = (i: number, salt: number) => {
+    const n = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+    return n - Math.floor(n);
+};
+
+/**
+ * The logo's dots with a wider opening: each one moves straight out from the middle of the
+ * hole by the same distance (so shape, tail, sizes and colours are kept), then everything
+ * is fitted back into the 1000 x 1000 square.
+ */
+const MARK = (() => {
+    const centreX = LOGO_RING_CENTRE.x;
+    const wide = LOGO_DOTS.map(([x, y, r, colour]) => {
+        const d = Math.hypot(x - centreX, y - HOLE_Y) || 1;
+        const k = (d + OPEN) / d;
+        return {
+            x: centreX + (x - centreX) * k,
+            y: HOLE_Y + (y - HOLE_Y) * k,
+            r: r * GROW,
+            colour,
+        };
+    });
+    const left = Math.min(...wide.map((p) => p.x - p.r));
+    const right = Math.max(...wide.map((p) => p.x + p.r));
+    const top = Math.min(...wide.map((p) => p.y - p.r));
+    const bottom = Math.max(...wide.map((p) => p.y + p.r));
+    const side = Math.max(right - left, bottom - top);
+    const ox = left - (side - (right - left)) / 2;
+    const oy = top - (side - (bottom - top)) / 2;
+    const k = ART / side;
+    return {
+        dots: wide.map((p) => ({
+            x: (p.x - ox) * k,
+            y: (p.y - oy) * k,
+            r: p.r * k,
+            colour: p.colour,
+        })),
+        /** centre and radius of the opening */
+        hole: {
+            x: (centreX - ox) * k,
+            y: (HOLE_Y - oy) * k,
+            r: (HOLE + OPEN - 8) * k,
+        },
+    };
+})();
+
+/** Each dot's own destination when spread: anywhere across the hero, leaning outwards from the O. */
+const SPREAD = MARK.dots.map((p, i) => ({
+    /** random place in the canvas, 0..1 */
+    u: noise(i, 2),
+    v: noise(i, 3),
+    /** outward direction from the opening */
+    dx: p.x - MARK.hole.x,
+    dy: p.y - MARK.hole.y,
+    push: 0.8 + noise(i, 1) * 1.6,
+    /** dots leave and arrive slightly out of step */
+    lag: noise(i, 4) * 0.4,
+}));
+
+const percent = (v: number) => `${((1 - FILL) / 2 + (FILL * v) / ART) * 100}%`;
+
+/**
+ * The hero mark: the dotted "O" of the logo with the turning brand line inside it.
+ * The dots hold still. The only movement is spreading across the hero and collecting
+ * again: on arrival, and as the page scrolls down and back up.
+ *
+ * Renders a canvas that covers the nearest positioned ancestor (the hero) and the box
+ * the collected mark sits in, which takes `className`.
+ */
+export default function Particles({
+    text,
+    className,
+}: {
+    /** the line that turns inside the O */
+    text: string;
+    className?: string;
+}) {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const boxRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const cv = ref.current;
-        let cleanup = () => {},
-            cancelled = false;
-        import('three')
-            .then((THREE) => {
-                if (cancelled) return;
-                const stop = initHeroRing(THREE, cv, {
-                    gsap,
-                    ScrollTrigger,
-                    rtl: ar,
-                    ready: window.BRD_READY || Promise.resolve(),
+        const canvas = canvasRef.current;
+        const box = boxRef.current;
+        const ctx = canvas?.getContext('2d');
+        if (!canvas || !box || !ctx) return;
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let width = 0;
+        let height = 0;
+        let frame = 0;
+        let amount = still ? 0 : 1; // 0 collected, 1 fully spread
+        let intro = still ? 0 : 1;
+        let scrolled = 0;
+
+        const draw = () => {
+            // the ring text follows the same amount (see RingText)
+            box.style.setProperty('--spread', amount.toFixed(3));
+            ctx.clearRect(0, 0, width, height);
+            // where the box sits inside the canvas
+            const c = canvas.getBoundingClientRect();
+            const b = box.getBoundingClientRect();
+            const k = (b.width * FILL) / ART;
+            const left = b.left - c.left + (b.width - ART * k) / 2;
+            const top = b.top - c.top + (b.height - ART * k) / 2;
+            const within = (v: number, r: number, max: number) =>
+                Math.max(r, Math.min(max - r, v));
+            // spread dots thin out slightly so the headline stays readable through them
+            ctx.globalAlpha = 1 - 0.3 * amount;
+            for (let colour = 0; colour < LOGO_DOT_COLORS.length; colour++) {
+                ctx.beginPath();
+                MARK.dots.forEach((p, i) => {
+                    if (p.colour !== colour) return;
+                    const s = SPREAD[i];
+                    const t = clamp(amount * (1 + s.lag) - s.lag * 0.5);
+                    const r = p.r * k;
+                    const homeX = left + p.x * k;
+                    const homeY = top + p.y * k;
+                    let x = homeX;
+                    let y = homeY;
+                    if (t > 0) {
+                        // mostly towards a random spot in the hero, partly straight outwards
+                        const toX =
+                            s.u * width * 0.66 +
+                            (homeX + s.dx * s.push * k) * 0.34;
+                        const toY =
+                            s.v * height * 0.66 +
+                            (homeY + s.dy * s.push * k) * 0.34;
+                        x += (within(toX, r, width) - homeX) * t;
+                        y += (within(toY, r, height) - homeY) * t;
+                    }
+                    ctx.moveTo(x + r, y);
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
                 });
-                cleanup = stop || draw2D(cv, ar);
-            })
-            .catch(() => {
-                if (!cancelled) cleanup = draw2D(cv, ar);
-            });
-        return () => {
-            cancelled = true;
-            cleanup();
+                ctx.fillStyle = LOGO_DOT_COLORS[colour];
+                ctx.fill();
+            }
         };
-    }, [ar]);
 
-    return <canvas ref={ref} aria-hidden="true" className={className} />;
-}
+        // Eases towards the wanted amount, then stops drawing until something changes.
+        const step = () => {
+            const target = Math.max(intro, scrolled);
+            amount += (target - amount) * (intro ? 0.065 : 0.11);
+            if (Math.abs(target - amount) < 0.001) amount = target;
+            draw();
+            frame = amount === target ? 0 : requestAnimationFrame(step);
+        };
+        const run = () => {
+            if (still) draw();
+            else if (!frame) frame = requestAnimationFrame(step);
+        };
 
-function draw2D(cv: any, ar: any) {
-    const ctx = cv.getContext('2d');
-    if (!ctx) return () => {};
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const cols = ['#f99d1b', '#fdca0f', '#f7a823', '#ffb81c'],
-        dir = ar ? -1 : 1;
-    let W = 0,
-        R = 0,
-        dots: any[] = [],
-        t = 0,
-        raf = 0;
+        const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = canvas.clientWidth;
+            height = canvas.clientHeight;
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        };
+        // Follows the page scroll: the mark spreads as you scroll down and collects on the way up.
+        const onScroll = () => {
+            scrolled = clamp(
+                (window.scrollY - 10) / (window.innerHeight * 0.6),
+            );
+            run();
+        };
 
-    function setup() {
-        const dpr = Math.min(devicePixelRatio || 1, 2),
-            s = cv.clientWidth;
-        cv.width = cv.height = s * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        W = s;
-        R = s * 0.33;
-        dots = [];
-        for (let i = 0; i < 340; i++) {
-            const a = Math.random() * Math.PI * 2,
-                band = R + (Math.random() - 0.5) * W * 0.13,
-                j = (Math.random() - 0.5) * W * 0.35;
-            dots.push({
-                a,
-                r: band,
-                s: 1.5 + Math.random() * Math.random() * 9,
-                c: cols[i % 4],
-                x: W / 2 + Math.cos(a) * (band + j),
-                y: W / 2 + Math.sin(a) * (band + j),
-                ph: Math.random() * 6,
-            });
+        // the canvas follows the hero's size; the box moves when text or fonts reflow it
+        const observer = new ResizeObserver(resize);
+        observer.observe(canvas);
+        observer.observe(box);
+        resize();
+
+        let alive = true;
+        if (!still) {
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
         }
-        for (let i = 0; i < 9; i++)
-            dots.push({
-                trail: i,
-                s: 3 + i * 0.9,
-                c: cols[i % 2],
-                x: W / 2,
-                y: W / 2,
-                ph: i,
-            });
-    }
-    function frame() {
-        ctx.clearRect(0, 0, W, W);
-        t += 0.006;
-        for (const d of dots) {
-            let tx, ty;
-            if (d.trail !== undefined) {
-                tx = W / 2 + dir * (R * 0.55 + d.trail * W * 0.028);
-                ty =
-                    W / 2 -
-                    R -
-                    d.trail * W * 0.035 +
-                    Math.sin(t * 3 + d.ph) * 3;
-            } else {
-                const a = d.a + t * 0.25 * dir,
-                    rr = d.r + Math.sin(t * 2 + d.ph) * 4;
-                tx = W / 2 + Math.cos(a) * rr;
-                ty = W / 2 + Math.sin(a) * rr;
-            }
-            if (reduce) {
-                d.x = tx;
-                d.y = ty;
-            } else {
-                d.x += (tx - d.x) * 0.045;
-                d.y += (ty - d.y) * 0.045;
-            }
-            ctx.beginPath();
-            ctx.arc(d.x, d.y, d.s, 0, 7);
-            ctx.fillStyle = d.c;
-            ctx.fill();
-        }
-        if (!reduce) raf = requestAnimationFrame(frame);
-    }
-    const onResize = () => {
-        cancelAnimationFrame(raf);
-        setup();
-        frame();
-    };
-    setup();
-    frame();
-    addEventListener('resize', onResize);
-    return () => {
-        cancelAnimationFrame(raf);
-        removeEventListener('resize', onResize);
-    };
+        // collect once the preloader (or page transition) has gone; fonts may have moved the box
+        void whenReady().then(() => {
+            if (!alive) return;
+            intro = 0;
+            run();
+        });
+
+        return () => {
+            alive = false;
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener('scroll', onScroll);
+        };
+    }, []);
+
+    return (
+        <>
+            <canvas
+                ref={canvasRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+            />
+            <div
+                ref={boxRef}
+                role="img"
+                aria-label="Brandology"
+                className={cx('relative', className)}
+            >
+                <RingText
+                    text={text}
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{
+                        // centred on the opening in both reading directions
+                        left: percent(MARK.hole.x),
+                        top: percent(MARK.hole.y),
+                        width: `${((FILL * MARK.hole.r * 2) / ART) * 96}%`,
+                    }}
+                />
+            </div>
+        </>
+    );
 }

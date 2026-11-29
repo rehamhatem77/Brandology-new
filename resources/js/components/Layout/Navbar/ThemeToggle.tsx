@@ -1,19 +1,16 @@
 import { cx } from '@/components/site/ui';
+import { useSite } from '@/lib/site/content';
 import { useLang } from '@/lib/site/i18n';
 import { useTheme } from '@/lib/site/theme';
 
 /** Sun / moon switch for the light and dark mood. */
 export default function ThemeToggle() {
     const { theme, toggle } = useTheme();
-    const { ar } = useLang();
+    const { __ } = useLang();
     const dark = theme === 'dark';
-    const label = dark
-        ? ar
-            ? 'التبديل إلى الوضع الفاتح'
-            : 'Switch to light mode'
-        : ar
-          ? 'التبديل إلى الوضع الداكن'
-          : 'Switch to dark mode';
+    const { allowToggle } = useSite().appearance;
+    const label = __(dark ? 'ui.toLight' : 'ui.toDark');
+    if (!allowToggle) return null;
     return (
         <button
             type="button"

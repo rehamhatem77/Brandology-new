@@ -143,7 +143,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Accounts are created in the dashboard (Users), so there is no public sign-up.
         Features::resetPasswords(),
     ],
 

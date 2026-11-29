@@ -1,7 +1,6 @@
 import { L } from '@/components/site/ui';
-import { CONFIG } from '@/Data/config';
-import { FOOTER_SERVICES } from '@/Data/footer';
-import { NAV } from '@/Data/navigation';
+import MenuAnchor from '@/components/Layout/Navbar/MenuAnchor';
+import { useSite } from '@/lib/site/content';
 import { useLang } from '@/lib/site/i18n';
 import { prefersReduced } from '@/lib/site/reveals';
 import SocialLinks from './SocialLinks';
@@ -11,7 +10,8 @@ const heading =
 
 /** Site footer. It lifts over the last section like every other sheet. */
 export default function Footer() {
-    const { t, lang } = useLang();
+    const { __ } = useLang();
+    const { menus, services, settings } = useSite();
     const toTop = () =>
         window.__lenis
             ? window.__lenis.scrollTo(0)
@@ -26,65 +26,69 @@ export default function Footer() {
                     <div>
                         <L to="/">
                             <img
-                                src="/logo.png"
-                                alt="Brandology"
+                                src={settings.logo}
+                                alt={settings.name}
                                 className="mb-[18px] h-[72px] w-auto"
                             />
                         </L>
-                        <p>{t.footer.tagline}</p>
+                        <p>{settings.tagline}</p>
                         <SocialLinks />
                     </div>
                     <div>
-                        <h4 className={heading}>{t.footer.quick}</h4>
+                        <h4 className={heading}>{__('footer.quick')}</h4>
                         <ul className="grid gap-2.5">
-                            {NAV.slice(0, 5).map(({ path, key }) => (
-                                <li key={path}>
-                                    <L
-                                        to={path}
+                            {menus.footer.map((item) => (
+                                <li key={item.url + item.label}>
+                                    <MenuAnchor
+                                        item={item}
                                         className="no-underline hover:text-orange"
                                     >
-                                        {t.nav[key]}
+                                        {item.label}
+                                    </MenuAnchor>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 className={heading}>{__('footer.services')}</h4>
+                        <ul className="grid gap-2.5">
+                            {services.map((service) => (
+                                <li key={service.id}>
+                                    <L
+                                        to={
+                                            service.id === 'signs'
+                                                ? '/safety-signs'
+                                                : `/services/${service.id}`
+                                        }
+                                        className="no-underline hover:text-orange"
+                                    >
+                                        {service.title}
                                     </L>
                                 </li>
                             ))}
                         </ul>
                     </div>
                     <div>
-                        <h4 className={heading}>{t.footer.services}</h4>
+                        <h4 className={heading}>{__('footer.hello')}</h4>
                         <ul className="grid gap-2.5">
-                            {FOOTER_SERVICES.map((s) => (
-                                <li key={s.path}>
-                                    <L
-                                        to={s.path}
-                                        className="no-underline hover:text-orange"
-                                    >
-                                        {lang === 'ar' ? s.ar : s.en}
-                                    </L>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className={heading}>{t.footer.hello}</h4>
-                        <ul className="grid gap-2.5">
-                            <li>{t.footer.city}</li>
+                            <li>{settings.address}</li>
                             <li dir="ltr" className="rtl:text-right">
-                                {CONFIG.phone}
+                                {settings.phone}
                             </li>
-                            <li>{CONFIG.email}</li>
-                            <li>{t.footer.hours}</li>
+                            <li>{settings.email}</li>
+                            <li>{settings.hours}</li>
                         </ul>
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-2 py-[22px] font-mono text-[13px] text-grey-400">
-                    <span>© 2026 Brandology Advertising Agency ®</span>
-                    <span>Est. 2008 · Cairo</span>
+                    <span>{settings.copyright}</span>
+                    <span>{settings.established}</span>
                     <button
                         type="button"
                         onClick={toTop}
                         className="rounded-full border-2 border-ink-2 px-5 py-2 font-display font-bold text-white uppercase transition-colors hover:border-orange hover:text-orange rtl:font-arabic"
                     >
-                        {lang === 'ar' ? 'إلى الأعلى' : 'Back to top'}
+                        {__('footer.backToTop')}
                     </button>
                 </div>
             </div>

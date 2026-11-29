@@ -1,4 +1,5 @@
-import { SERVICES } from '@/Data/content';
+import { ProcessSteps } from '@/components/site/sections/content';
+import { useServices } from '@/lib/site/content';
 import { PlateCard } from '@/components/site/Cards';
 import {
     Button,
@@ -11,76 +12,68 @@ import {
     Section,
     SectionHead,
     Tag,
-    img,
-    usePageTitle,
 } from '@/components/site/ui';
 import { useLang } from '@/lib/site/i18n';
 import { useQuote } from '@/lib/site/quote';
-import { ProcessSection } from '@/pages/services';
 
-/** Props come from routes/site.php: /services/{id} */
-export default function ServiceDetail({ id }: { id: string }) {
-    const { t, L: pick } = useLang();
+/** /services/{id}. The "how we work" steps are those of the Services page. */
+export default function ServiceDetail({
+    id,
+    process,
+}: {
+    id: string;
+    process: Record<string, any> | null;
+}) {
+    const { __ } = useLang();
     const { add, toast } = useQuote();
-    const s = SERVICES.find((x) => x.id === id);
-    const d = t.serviceDetail;
-    usePageTitle(s ? pick(s.title) : null);
+    const services = useServices();
+    const s = services.find((x) => x.id === id);
+    const d = __<Record<string, string>>('services.detail');
     if (!s) return <NotFound back="/services" />;
 
-    const related = SERVICES.filter((x) => x.id !== s.id && x.line === s.line)
-        .concat(SERVICES.filter((x) => x.line !== s.line))
-        .slice(0, 3);
+    // up to three services that follow this one, wrapping around
+    const at = services.indexOf(s);
+    const related = [1, 2, 3]
+        .slice(0, services.length - 1)
+        .map((n) => services[(at + n) % services.length]);
     const addSvc = () => {
         add({ kind: 'service', id: s.id, qty: 1 });
-        toast(`${t.common.added}: ${pick(s.title)}`);
+        toast(`${__('common.added')}: ${s.title}`);
     };
 
     return (
         <>
             <PageHero
-                small
                 crumbs={[
-                    [t.nav.home, '/'],
-                    [t.nav.services, '/services'],
-                    [pick(s.title)],
+                    [__('nav.home'), '/'],
+                    [__('nav.services'), '/services'],
+                    [s.title],
                 ]}
-                title={pick(s.title)}
-                lead={pick(s.intro)}
-            >
-                {{
-                    before: <Tag line={s.line}>{t.common.line[s.line]}</Tag>,
-                    after: (
-                        <div className="flex flex-wrap gap-3">
-                            {s.id === 'signs' && (
-                                <Button to="/safety-signs" arrow>
-                                    {d.catalogue}
-                                </Button>
-                            )}
+                tag={<Tag color={s.color}>{s.category ?? s.title}</Tag>}
+                title={s.title}
+                lead={s.intro}
+                photo={s.image}
+                actions={
+                    <>
+                        <Button onClick={addSvc}>{d.addSvc}</Button>
+                        {s.id === 'signs' && (
                             <Button
-                                variant={
-                                    s.id === 'signs' ? 'outlineDark' : 'primary'
-                                }
-                                onClick={addSvc}
+                                to="/safety-signs"
+                                variant="outlineDark"
+                                arrow
                             >
-                                {d.addSvc}
+                                {d.catalogue}
                             </Button>
-                        </div>
-                    ),
-                }}
-            </PageHero>
-            <div data-parallax="">
-                <img
-                    src={img(s.img, 1600, 640)}
-                    alt=""
-                    className="aspect-[5/2] w-full object-cover"
-                />
-            </div>
+                        )}
+                    </>
+                }
+            />
 
             <Section>
                 <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
                     <Reveal className="grid gap-6">
                         <Eyebrow>{d.whatIn}</Eyebrow>
-                        <Checks items={pick(s.features)} one />
+                        <Checks items={s.features} one />
                     </Reveal>
                     <Reveal
                         data-tilt=""
@@ -88,7 +81,7 @@ export default function ServiceDetail({ id }: { id: string }) {
                     >
                         <Eyebrow>{d.deliver}</Eyebrow>
                         <ol className="grid gap-3.5">
-                            {pick(s.deliverables).map((x: any, i: any) => (
+                            {s.deliverables.map((x, i) => (
                                 <li
                                     key={x}
                                     className="flex items-baseline gap-3.5 text-[17px]"
@@ -104,34 +97,34 @@ export default function ServiceDetail({ id }: { id: string }) {
                 </div>
             </Section>
 
-            <ProcessSection />
+            {process && <ProcessSteps content={process} />}
 
-            <Section>
-                <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
-                    <SectionHead eyebrow={d.faq} title={d.faq} />
-                    <Reveal className="grid gap-3">
-                        {s.faq.map((f) => (
-                            <details
-                                key={pick(f.q)}
-                                className="group rounded-[10px] border-2 border-fg px-5"
-                            >
-                                <summary className="flex cursor-pointer list-none justify-between gap-4 py-[18px] font-display text-[17px] font-bold rtl:font-arabic [&::-webkit-details-marker]:hidden">
-                                    {pick(f.q)}
-                                    <span className="text-2xl leading-none text-orange group-open:hidden">
-                                        +
-                                    </span>
-                                    <span className="hidden text-2xl leading-none text-orange group-open:inline">
-                                        −
-                                    </span>
-                                </summary>
-                                <p className="pb-[18px] text-dim">
-                                    {pick(f.a)}
-                                </p>
-                            </details>
-                        ))}
-                    </Reveal>
-                </div>
-            </Section>
+            {s.faq.length > 0 && (
+                <Section>
+                    <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
+                        <SectionHead eyebrow={d.faq} title={d.faq} />
+                        <Reveal className="grid gap-3">
+                            {s.faq.map((f) => (
+                                <details
+                                    key={f.q}
+                                    className="group rounded-[10px] border-2 border-fg px-5"
+                                >
+                                    <summary className="flex cursor-pointer list-none justify-between gap-4 py-[18px] font-display text-[17px] font-bold rtl:font-arabic [&::-webkit-details-marker]:hidden">
+                                        {f.q}
+                                        <span className="text-2xl leading-none text-orange group-open:hidden">
+                                            +
+                                        </span>
+                                        <span className="hidden text-2xl leading-none text-orange group-open:inline">
+                                            −
+                                        </span>
+                                    </summary>
+                                    <p className="pb-[18px] text-dim">{f.a}</p>
+                                </details>
+                            ))}
+                        </Reveal>
+                    </div>
+                </Section>
+            )}
 
             <Section tone="paper">
                 <SectionHead eyebrow={d.related} />
@@ -139,10 +132,8 @@ export default function ServiceDetail({ id }: { id: string }) {
                     {related.map((r) => (
                         <PlateCard
                             key={r.id}
-                            line={r.line}
-                            title={pick(r.title)}
-                            link={`/services/${r.id}`}
-                            cta={t.common.view}
+                            service={r}
+                            cta={__('common.view')}
                         />
                     ))}
                 </div>

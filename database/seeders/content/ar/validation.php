@@ -1,0 +1,48 @@
+<?php
+
+// Form error messages (English ones come with Laravel)
+return [
+    'required' => 'حقل :attribute مطلوب.',
+    'required_without' => 'حقل :attribute مطلوب.',
+    'string' => 'يجب أن يكون :attribute نصاً.',
+    'email' => 'أدخل بريداً إلكترونياً صحيحاً في :attribute.',
+    'unique' => 'قيمة :attribute مستخدمة بالفعل.',
+    'exists' => 'القيمة المختارة في :attribute غير موجودة.',
+    'in' => 'القيمة المختارة في :attribute غير صالحة.',
+    'integer' => 'يجب أن يكون :attribute رقماً صحيحاً.',
+    'boolean' => 'قيمة :attribute غير صالحة.',
+    'array' => 'قيمة :attribute غير صالحة.',
+    'regex' => 'صيغة :attribute غير صحيحة.',
+    'url' => 'أدخل رابطاً صحيحاً في :attribute.',
+    'date_format' => 'صيغة التاريخ في :attribute غير صحيحة.',
+    'after_or_equal' => 'يجب ألا يكون :attribute قبل اليوم.',
+    'confirmed' => 'تأكيد :attribute غير مطابق.',
+    'current_password' => 'كلمة المرور غير صحيحة.',
+    'file' => 'يجب أن يكون :attribute ملفاً.',
+    'image' => 'يجب أن يكون :attribute صورة.',
+    'mimes' => 'يجب أن يكون :attribute من نوع: :values.',
+    'uploaded' => 'تعذر رفع :attribute. ربما الملف أكبر من المسموح.',
+    'distinct' => 'قيمة :attribute مكررة.',
+    'prohibited' => 'حقل :attribute غير مسموح.',
+    'max' => [
+        'string' => 'يجب ألا يزيد :attribute عن :max حرفاً.',
+        'numeric' => 'يجب ألا يزيد :attribute عن :max.',
+        'file' => 'يجب ألا يزيد حجم :attribute عن :max كيلوبايت.',
+        'array' => 'يجب ألا يحتوي :attribute على أكثر من :max عنصراً.',
+    ],
+    'min' => [
+        'string' => 'يجب ألا يقل :attribute عن :min أحرف.',
+        'numeric' => 'يجب ألا يقل :attribute عن :min.',
+    ],
+    'attributes' => [
+        'name' => 'الاسم',
+        'email' => 'البريد الإلكتروني',
+        'password' => 'كلمة المرور',
+        'current_password' => 'كلمة المرور الحالية',
+        'phone' => 'الهاتف',
+        'job_title' => 'المسمى الوظيفي',
+        'avatar' => 'الصورة الشخصية',
+        'message' => 'الرسالة',
+        'slug' => 'العنوان في الرابط',
+    ],
+];
