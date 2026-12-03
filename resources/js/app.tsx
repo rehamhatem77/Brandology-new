@@ -8,7 +8,7 @@ import MainLayout from '@/layouts/MainLayout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { initPreloader } from '@/lib/site/preloader';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Brandology';
+const appName = import.meta.env.VITE_APP_NAME || 'Brandologyadv';
 
 // Opens the public site's preloader (a no-op on pages that don't render one).
 initPreloader();

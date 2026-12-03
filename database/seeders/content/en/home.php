@@ -72,7 +72,7 @@ return [
         'eyebrow' => 'Who we are',
         'title' => 'A Cairo agency that makes what it designs',
         'text' => [
-            'Brandology started in 2008 with corporate identity and print. Today one team covers the brand, the screen and the site, including the safety signs on an offshore rig.',
+            'Brandologyadv started in 2008 with corporate identity and print. Today one team covers the brand, the screen and the site, including the safety signs on an offshore rig.',
             'We work close to our clients and keep every step in-house, so what you approve is exactly what arrives.',
         ],
         'cta' => 'Our story',

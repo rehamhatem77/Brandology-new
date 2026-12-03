@@ -192,28 +192,101 @@ export function ClientWall({ section: { content: c } }: SectionProps) {
     );
 }
 
+
+import { useState } from 'react';
+
 export function TestimonialBlock({
     section: { content: c, settings: s },
 }: SectionProps) {
     const { testimonials = [] } = useCollections();
-    const item =
-        testimonials.find((t) => t.id === Number(s.testimonial_id)) ??
-        testimonials[0];
-    if (!item) return null;
+
+    const items = testimonials.length
+        ? testimonials
+        : [];
+
+    const [active, setActive] = useState(0);
+
+    if (!items.length) return null;
+
+    const current = items[active];
+
+    const previous = () => {
+        setActive((prev) =>
+            (prev - 1 + items.length) % items.length
+        );
+    };
+
+    const next = () => {
+        setActive((prev) =>
+            (prev + 1) % items.length
+        );
+    };
+
     return (
         <Section tone="dark">
             <div className="grid max-w-[900px] gap-6">
                 <Eyebrow>{c.eyebrow}</Eyebrow>
-                <blockquote className="font-display text-[clamp(22px,3vw,36px)] leading-snug font-extrabold rtl:font-arabic rtl:leading-relaxed">
-                    “{item.quote}”
-                </blockquote>
-                <p className="font-mono text-sm text-grey-400 rtl:font-arabic">
-                    {item.author}
-                </p>
+
+                <div
+                    key={current.id}
+                    className="grid gap-6 animate-in fade-in duration-500"
+                >
+                    <blockquote className="font-display text-[clamp(22px,3vw,36px)] leading-snug font-extrabold rtl:font-arabic rtl:leading-relaxed">
+                        “{current.quote}”
+                    </blockquote>
+
+                    <p className="font-mono text-sm text-grey-400 rtl:font-arabic">
+                        {current.author}
+                    </p>
+                </div>
+
+                {items.length > 1 && (
+                    <div className="mt-3 flex items-center justify-between">
+                        {/* Pagination */}
+                        <div className="flex items-center gap-2">
+                            {items.map((item, i) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setActive(i)}
+                                    aria-label={`Go to testimonial ${i + 1}`}
+                                    aria-current={active === i ? 'true' : undefined}
+                                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                                        active === i
+                                            ? 'w-8 bg-orange'
+                                            : 'w-3 bg-grey-500 hover:bg-grey-300'
+                                    }`}
+                                />
+                            ))}
+                        </div>
+
+                        {/* Navigation */}
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={previous}
+                                aria-label="Previous testimonial"
+                                className="flex h-10 w-10 items-center justify-center rounded-full border border-ink-2 text-white transition hover:border-orange hover:text-orange"
+                            >
+                                <span aria-hidden="true">←</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={next}
+                                aria-label="Next testimonial"
+                                className="flex h-10 w-10 items-center justify-center rounded-full border border-ink-2 text-white transition hover:border-orange hover:text-orange"
+                            >
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
         </Section>
     );
 }
+
 
 export function RichText({ section: { content: c } }: SectionProps) {
     return (

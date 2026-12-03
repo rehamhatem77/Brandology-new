@@ -3,7 +3,7 @@
 // Dashboard wording (editable later in Dashboard > Translations)
 return [
     'app' => [
-        'name' => 'Brandology Dashboard',
+        'name' => 'Brandologyadv Dashboard',
         'view_site' => 'View site',
         'theme' => 'Light or dark',
         'account' => 'Account menu',

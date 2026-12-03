@@ -8,7 +8,7 @@ export function HomeHero({
 }: SectionProps) {
     return (
         <section className="relative overflow-hidden bg-black text-white">
-            <div className="container-site grid items-center gap-10 pt-32 pb-16 md:grid-cols-[1.15fr_.85fr] md:pt-44 md:pb-24">
+            <div className="container-site grid items-center gap-10 pt-32 pb-16 md:grid-cols-[1.15fr_.85fr] md:pt-42 md:pb-24">
                 <div className="relative z-10">
                     <div data-hero-item="">
                         <Eyebrow>{c.eyebrow}</Eyebrow>
