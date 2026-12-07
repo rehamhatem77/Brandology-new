@@ -6,10 +6,10 @@ return [
         'crumb' => 'Projects',
         'h1a' => 'Work that ',
         'h1b' => 'works.',
-        'lead' => 'Selected projects across digital, print and safety signage.',
+        'lead' => 'Branding, packaging, brochure, website, digital marketing and safety signage work from our Cairo team.',
         'ctaTitle' => 'Your project could be next.',
         'ctaBtn' => 'Start a project',
-        'eyebrow' => 'Selected work',
+        'eyebrow' => 'Our portfolio',
     ],
     'caseStudy' => [
         'crumb' => 'Case study',

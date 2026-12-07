@@ -6,7 +6,7 @@ return [
         'crumb' => 'Safety Signs',
         'h1a' => 'Safety sign ',
         'h1b' => 'catalogue',
-        'lead' => 'ISO 7010 signs for oil & gas, offshore, marine and renewable energy. Open a sign to choose its size and material, or add it straight to your quote list.',
+        'lead' => 'ISO 7010 warning, prohibition, mandatory, emergency and fire safety signs for oil & gas, offshore, marine and renewable energy sites, designed and manufactured in Egypt.',
         'type' => 'Sign type',
         'material' => 'Material',
         'sector' => 'Sector',
@@ -17,7 +17,7 @@ return [
         'customLead' => 'We make custom signs with your logo, languages and site codes. Our team can survey your facility and produce a full sign schedule.',
         'customBtn' => 'Request a site survey',
         'madeIn' => 'Made in Egypt',
-        'eyebrow' => 'ISO 7010 catalogue',
+        'eyebrow' => 'Safety signs in Egypt · ISO 7010',
     ],
     'detail' => [
         'details' => 'Details',

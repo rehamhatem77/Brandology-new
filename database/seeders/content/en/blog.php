@@ -6,7 +6,7 @@ return [
         'crumb' => 'Blog',
         'h1a' => 'Insights & ',
         'h1b' => 'guides',
-        'lead' => 'Practical articles on branding, print and workplace safety signage.',
+        'lead' => 'Practical guides on branding, digital marketing, printing and safety signs for businesses in Egypt.',
         'minRead' => ':count min read',
         'more' => 'More articles',
         'copy' => 'Copy link',

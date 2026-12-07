@@ -45,7 +45,7 @@ test('a quote request keeps its items, labelled from the catalogue', function ()
         ->and($quote->items[0]->label)->toBe('W001 General warning')
         ->and($quote->items[0]->quantity)->toBe(5)
         ->and($quote->items[0]->material_id)->not->toBeNull()
-        ->and($quote->items[1]->label)->toBe('Printing');
+        ->and($quote->items[1]->label)->toBe('Printing & Packaging');
 });
 
 test('a quote request needs items or a description', function () {

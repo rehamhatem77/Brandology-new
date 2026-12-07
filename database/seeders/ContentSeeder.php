@@ -169,7 +169,7 @@ class ContentSeeder extends Seeder
                 'deliverables' => "services.items.{$slug}.deliverables",
             ]);
             $this->translated($service, $words);
-            $this->seo($service, $words, 'title', 'intro');
+            $service->syncSeo($this->data['seo']['services'][$slug]);
 
             foreach ($this->word('en', "services.items.{$slug}.faq") as $i => $faq) {
                 $row = $service->faqs()->create(['sort_order' => $i + 1]);
@@ -420,7 +420,7 @@ class ContentSeeder extends Seeder
             ]],
             'contact' => ['contact.crumb', [
                 ['page_hero', $hero('contact'), ['image' => $this->photo('cairoNile'), 'show_buttons' => false]],
-                ['contact_form', ['hello' => 'contact.hello', 'map_label' => fn (string $l) => $l === 'ar' ? 'براندولوجي · القاهرة، مصر' : 'Brandology · Cairo, Egypt'],
+                ['contact_form', ['hello' => 'contact.hello', 'map_label' => fn (string $l) => $l === 'ar' ? 'براندولوجي · المعادي، القاهرة' : 'Brandology · Maadi, Cairo'],
                     ['map' => $this->external('https://picsum.photos/seed/cairo-map/1400/540', 'cairo-map.jpg')]],
             ]],
             'quote' => ['quote.crumb', [
@@ -460,7 +460,7 @@ class ContentSeeder extends Seeder
                 }
             }
 
-            $page->syncSeo($seo);
+            $page->syncSeo($this->data['seo']['pages'][$slug] ?? $seo);
         }
     }
 
