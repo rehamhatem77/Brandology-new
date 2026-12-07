@@ -8,7 +8,7 @@ export function HomeHero({
 }: SectionProps) {
     return (
         <section className="relative overflow-hidden bg-black text-white">
-            <div className="container-site grid items-center gap-10 pt-32 pb-16 md:grid-cols-[1.15fr_.85fr] md:pt-42 md:pb-24">
+            <div className="container-site grid items-center gap-10 pt-32 pb-16 md:grid-cols-[1.15fr_.85fr] md:pt-36 md:pb-24">
                 <div className="relative z-10">
                     <div data-hero-item="">
                         <Eyebrow>{c.eyebrow}</Eyebrow>
@@ -43,7 +43,7 @@ export function HomeHero({
                 {/* the dots can scatter over the whole hero; the text sits above them */}
                 <Particles
                     text={c.ring}
-                    className="-order-1 aspect-square w-full max-w-[370px] justify-self-center md:order-none md:-ms-[12%] md:w-[112%] md:max-w-[600px] md:justify-self-end"
+                    className="-order-1 aspect-square w-full max-w-[370px] justify-self-center md:-top-24 md:order-none md:-ms-[12%] md:w-[112%] md:max-w-[600px] md:justify-self-end"
                 />
             </div>
         </section>
