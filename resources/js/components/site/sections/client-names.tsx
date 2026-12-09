@@ -9,7 +9,10 @@ export default function ClientNames({
     groups: ClientGroup[];
     rounded: string;
 }) {
-    const tile = `grid h-[84px] place-items-center border border-line p-2 text-center font-display text-base font-extrabold text-grey-400 transition hover:border-orange hover:text-fg ${rounded}`;
+    const base = `group relative grid place-items-center overflow-hidden border border-line text-center font-display font-extrabold transition hover:border-orange ${rounded}`;
+    // a name-only tile keeps its text; a logo tile is larger and shows the name over it on hover
+    const textTile = `${base} h-[84px] p-2 text-base text-grey-400 hover:text-fg`;
+    const logoTile = `${base} aspect-[4/3] bg-white focus-visible:border-orange`;
     return (
         <div className="grid gap-10">
             {groups.map((group) => (
@@ -17,15 +20,24 @@ export default function ClientNames({
                     <h4 className="mb-4 border-b border-line pb-2.5 font-mono text-[13px] font-medium tracking-[.12em] text-dim uppercase rtl:font-arabic">
                         {group.label}
                     </h4>
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
                         {group.clients.map((client) => {
+                            const tile = client.logo ? logoTile : textTile;
                             const inner = client.logo ? (
-                                <img
-                                    src={client.logo}
-                                    alt={client.name}
-                                    loading="lazy"
-                                    className="max-h-14 max-w-full object-contain"
-                                />
+                                <>
+                                    <img
+                                        src={client.logo}
+                                        alt={client.name}
+                                        loading="lazy"
+                                        className="h-full w-full object-contain p-1"
+                                    />
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute inset-0 grid place-items-center bg-black/85 p-4 text-lg leading-tight font-extrabold text-white uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:font-arabic rtl:normal-case"
+                                    >
+                                        {client.name}
+                                    </span>
+                                </>
                             ) : (
                                 client.name
                             );
@@ -40,7 +52,11 @@ export default function ClientNames({
                                     {inner}
                                 </a>
                             ) : (
-                                <div key={client.name} className={tile}>
+                                <div
+                                    key={client.name}
+                                    tabIndex={client.logo ? 0 : undefined}
+                                    className={tile}
+                                >
                                     {inner}
                                 </div>
                             );
