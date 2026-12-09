@@ -89,12 +89,20 @@ class MediaController extends Controller
         return back();
     }
 
-    /** @return Builder<Media> */
-    private function search(Request $request): Builder
-    {
-        $search = trim((string) $request->query('search'));
+   
+/** @return Builder<Media> */
+private function search(Request $request): Builder
+{
+    $search = trim((string) $request->query('search'));
 
-        return Media::query()->latest('id')
-            ->when($search !== '', fn (Builder $q) => $q->whereRaw("file_name like ? escape '\\'", ['%'.addcslashes($search, '%_\\').'%']));
-    }
+    return Media::query()
+        ->latest('id')
+        ->when($search !== '', function (Builder $query) use ($search) {
+            $query->whereRaw(
+                "file_name LIKE ? ESCAPE '\\\\'",
+                ['%' . addcslashes($search, '%_\\') . '%']
+            );
+        });
+}
+
 }
