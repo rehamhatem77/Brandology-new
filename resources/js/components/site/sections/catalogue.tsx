@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PostCard, ProductCard, ProjectCard } from '@/components/site/Cards';
 import Title from '@/components/site/Typography';
 import {
@@ -140,6 +140,20 @@ export function PostGrid({ page }: SectionProps) {
 
 type FilterKey = 'type' | 'mat' | 'sec';
 
+/** Page numbers to show: first, last and the ones around the current page (0 = gap). */
+const pageList = (current: number, pages: number): number[] => {
+    const keep = new Set([1, pages, current - 1, current, current + 1]);
+    const out: number[] = [];
+    for (let n = 1; n <= pages; n++) {
+        if (keep.has(n)) out.push(n);
+        else if (out[out.length - 1] !== 0) out.push(0);
+    }
+    return out;
+};
+
+/** Signs shown on one catalogue page. */
+const PAGE_SIZE = 9;
+
 /** The sign catalogue with its filters. */
 export function SignCatalogue({ page }: SectionProps) {
     const { __ } = useLang();
@@ -150,19 +164,30 @@ export function SignCatalogue({ page }: SectionProps) {
         mat: [],
         sec: [],
     });
-    const toggle = (group: FilterKey, v: string) =>
+    const [page_, setPage] = useState(1);
+    const top = useRef<HTMLDivElement>(null);
+    const toggle = (group: FilterKey, v: string) => {
+        setPage(1);
         setF((prev) => ({
             ...prev,
             [group]: prev[group].includes(v)
                 ? prev[group].filter((x) => x !== v)
                 : [...prev[group], v],
         }));
+    };
     const list = signs.filter(
         (x) =>
             (!f.type.length || f.type.includes(x.type)) &&
             (!f.mat.length || f.mat.some((m) => x.mats.includes(m))) &&
             (!f.sec.length || f.sec.some((k) => x.sec.includes(k))),
     );
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const current = Math.min(page_, pages);
+    const shown = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+    const goTo = (n: number) => {
+        setPage(n);
+        top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
     const options = (terms: typeof meta.types) =>
         terms.map((t): [string, string] => [t.id, t.label]);
     const groups: Array<[FilterKey, string, Array<[string, string]>]> = [
@@ -200,7 +225,7 @@ export function SignCatalogue({ page }: SectionProps) {
                         </fieldset>
                     ))}
                 </aside>
-                <div>
+                <div ref={top} className="scroll-mt-24">
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                         <Title level="panel">{__('signs.page.allSigns')}</Title>
                         <span
@@ -214,10 +239,56 @@ export function SignCatalogue({ page }: SectionProps) {
                         </span>
                     </div>
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
-                        {list.map((x) => (
+                        {shown.map((x) => (
                             <ProductCard key={x.code} sign={x} />
                         ))}
                     </div>
+                    {pages > 1 && (
+                        <nav
+                            aria-label={__('signs.page.pageLabel', {
+                                current,
+                                last: pages,
+                            })}
+                            className="mt-10 flex flex-wrap items-center justify-center gap-2"
+                        >
+                            <button
+                                type="button"
+                                disabled={current === 1}
+                                onClick={() => goTo(current - 1)}
+                                className="min-h-11 rounded-[10px] border-2 border-fg px-4 text-[15px] disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                {__('signs.page.prev')}
+                            </button>
+                            {pageList(current, pages).map(
+                                (n, idx) =>
+                                    n === 0 ? (
+                                        <span key={`gap${idx}`} aria-hidden="true" className="px-1 text-dim">
+                                            …
+                                        </span>
+                                    ) : (
+                                    <button
+                                        key={n}
+                                        type="button"
+                                        aria-current={
+                                            n === current ? 'page' : undefined
+                                        }
+                                        onClick={() => goTo(n)}
+                                        className={`min-h-11 min-w-11 rounded-[10px] border-2 border-fg px-3 text-[15px] ${n === current ? 'bg-fg text-surface' : ''}`}
+                                    >
+                                        {n}
+                                    </button>
+                                ),
+                            )}
+                            <button
+                                type="button"
+                                disabled={current === pages}
+                                onClick={() => goTo(current + 1)}
+                                className="min-h-11 rounded-[10px] border-2 border-fg px-4 text-[15px] disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                {__('signs.page.next')}
+                            </button>
+                        </nav>
+                    )}
                 </div>
             </div>
         </Section>

@@ -20,8 +20,13 @@ class Sign extends Model implements Seoable, Translatable
 
     /** Built-in ISO 7010 drawings (resources/js/Data/signs.ts). Other signs use an uploaded picture. */
     public const SYMBOLS = [
-        'excl', 'bolt', 'flame', 'toxic', 'smoke', 'phone', 'helmet', 'goggles', 'vest',
-        'exit', 'muster', 'firstaid', 'ext', 'hose', 'alarm',
+        'excl', 'bolt', 'flame', 'toxic', 'smoke', 'phone', 'helmet', 'goggles', 'vest', 'exit', 'muster',
+        'firstaid', 'ext', 'hose', 'alarm', 'walk', 'male', 'female', 'car', 'truck', 'forklift', 'cone',
+        'arrow', 'exit-r', 'stop', 'parkp', 'speed', 'wc', 'building', 'hat', 'kitchen', 'drop', 'wave',
+        'hands', 'mask', 'distance', 'feet', 'home', 'cig', 'camera', 'lock', 'shield', 'paw', 'gear',
+        'crush', 'estop', 'info', 'rows', 'stand', 'frame', 'bracket', 'pencil', 'braille', 'tag', 'heart',
+        'aed', 'eye', 'book', 'spill', 'barrel', 'cylinder', 'burst', 'check', 'xmark', 'magnifier', 'clock',
+        'hand', 'glove', 'boot', 'ear', 'thermo', 'step', 'falling', 'box', 'rack',
     ];
 
     protected $guarded = ['id'];

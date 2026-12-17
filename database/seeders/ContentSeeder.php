@@ -320,12 +320,15 @@ class ContentSeeder extends Seeder
 
         $order = 0;
 
-        foreach ($this->data['signs'] as $code => [$type, $symbol, $mats, $secs]) {
+        foreach ($this->data['signs'] as $code => $row) {
+            [$type, $symbol, $mats, $secs] = $row;
+            $sizes = $row[4] ?? ($type === 'warning' ? $this->data['sizes'] : array_slice($this->data['sizes'], 0, 3));
+
             $sign = Sign::query()->create([
                 'type_id' => $types[$type],
                 'code' => $code,
                 'symbol' => $symbol,
-                'sizes' => $type === 'warning' ? $this->data['sizes'] : array_slice($this->data['sizes'], 0, 3),
+                'sizes' => $sizes,
                 'sort_order' => ++$order,
             ]);
 
