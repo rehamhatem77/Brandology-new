@@ -49,6 +49,12 @@ class Sign extends Model implements Seoable, Translatable
         return $this->belongsTo(Media::class, 'image_id');
     }
 
+    /** Extra pictures, after the main one. @return BelongsToMany<Media, $this> */
+    public function gallery(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'media_sign')->withPivot('sort_order')->orderByPivot('sort_order');
+    }
+
     /** @return BelongsToMany<Category, $this> */
     public function materials(): BelongsToMany
     {

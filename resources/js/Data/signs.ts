@@ -172,6 +172,10 @@ export const SIGN_SYMBOLS = Object.keys(SIGN_SYM);
 const plate = (code: string) =>
     `<svg viewBox="0 0 100 100" role="img"><rect x="4" y="18" width="92" height="64" rx="8" fill="#16171c"/><rect x="9" y="23" width="82" height="54" rx="5" fill="none" stroke="#fdca0f" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">${code}</text></svg>`;
 
+/** True when the sign can be drawn from its type and symbol (no upload needed). */
+export const hasDrawing = (s: any) =>
+    !!SIGN_ART[s.type] && SIGN_SYM[s.sym] !== undefined;
+
 export const signArt = (s: any) => {
     const frame = SIGN_ART[s.type];
     const sym = SIGN_SYM[s.sym];

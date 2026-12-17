@@ -35,6 +35,7 @@ class SignController extends ResourceController
             F::make('type_id', 'select', ['label' => 'sign_type', 'required' => true, 'options' => $this->categoryOptions('sign_type')]),
             F::make('symbol', 'select', ['options' => F::options(array_combine(Sign::SYMBOLS, Sign::SYMBOLS)), 'help' => 'symbol']),
             F::make('image_id', 'media'),
+            F::make('gallery', 'gallery'),
             F::make('materials', 'multiselect', ['required' => true, 'options' => $this->categoryOptions('sign_material')]),
             F::make('sectors', 'multiselect', ['options' => $this->categoryOptions('sign_sector')]),
             F::make('sizes', 'list', ['required' => true, 'default' => $sizes]),
@@ -69,7 +70,7 @@ class SignController extends ResourceController
     /** @return Builder<covariant Model> */
     protected function query(Request $request): Builder
     {
-        return Sign::query()->with(['type', 'materials', 'sectors'])->orderBy('sort_order')->orderBy('id');
+        return Sign::query()->with(['type', 'materials', 'sectors', 'gallery'])->orderBy('sort_order')->orderBy('id');
     }
 
     protected function value(Model $record, string $name): mixed
@@ -78,13 +79,14 @@ class SignController extends ResourceController
         return match ($name) {
             'materials' => $record->materials->modelKeys(),
             'sectors' => $record->sectors->modelKeys(),
+            'gallery' => $record->gallery->modelKeys(),
             default => parent::value($record, $name),
         };
     }
 
     protected function relationFields(): array
     {
-        return ['materials', 'sectors'];
+        return ['materials', 'sectors', 'gallery'];
     }
 
     protected function relations(Model $record, array $related): void

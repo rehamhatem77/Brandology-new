@@ -2,7 +2,7 @@ import { L, Reveal, Tag, ArrowLink } from '@/components/site/ui';
 import Title from '@/components/site/Typography';
 import ServiceIcon from '@/components/site/ServiceIcon';
 import { sized } from '@/Data/images';
-import { signArt } from '@/Data/signs';
+import { hasDrawing, signArt } from '@/Data/signs';
 import { useSignMeta } from '@/lib/site/content';
 import { useLang } from '@/lib/site/i18n';
 import { useQuote } from '@/lib/site/quote';
@@ -13,15 +13,18 @@ import type { Post, Project, Service, Sign } from '@/types/site';
 export const defaultSize = (sign: Pick<Sign, 'sizes'>) =>
     sign.sizes[1] ?? sign.sizes[0];
 
-/** A sign's picture: an uploaded image, else the built-in ISO drawing (trusted SVG from Data/signs.ts). */
+/** A sign's picture: the built-in drawing (trusted SVG from Data/signs.ts); an uploaded image only when the sign has no drawing. */
 export function SignArt({
     sign,
     className,
+    drawing = false,
 }: {
     sign: Pick<Sign, 'code' | 'type' | 'sym' | 'image'>;
     className?: string;
+    /** Always draw the built-in artwork, never the uploaded picture. */
+    drawing?: boolean;
 }) {
-    if (sign.image) {
+    if (sign.image && !drawing && !hasDrawing(sign)) {
         return (
             <span className={className}>
                 <img

@@ -23,6 +23,7 @@ class SignResource extends JsonResource
             'type' => $this->type?->slug,
             'sym' => $this->symbol,
             'image' => $this->image?->url(),
+            'gallery' => $this->gallery->map(fn (\App\Models\Media $m) => $m->url())->values()->all(),
             'sizes' => $this->sizes ?? [],
             'mats' => $this->materials->pluck('slug')->all(),
             'sec' => $this->sectors->pluck('slug')->all(),

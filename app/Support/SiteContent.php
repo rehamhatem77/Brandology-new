@@ -18,6 +18,7 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Models\Sign;
 use App\Models\Testimonial;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
 
@@ -207,12 +208,9 @@ class SiteContent
                 'posts' => $out += ['posts' => self::posts(), 'postCategories' => self::categories('post')],
                 'signs' => $out += [
                     'signs' => self::signs(),
-                    'signMeta' => [
-                        'types' => self::categories('sign_type'),
-                        'materials' => self::categories('sign_material'),
-                        'sectors' => self::categories('sign_sector'),
-                    ],
+                    'signMeta' => self::signMeta(),
                 ],
+                'signCatalogue' => $out += self::signCatalogue(request()),
                 'clients' => $out['clientGroups'] = self::clientGroups(),
                 'testimonials' => $out['testimonials'] = Testimonial::query()->where('is_active', true)->orderBy('sort_order')->get()
                     ->map(fn (Testimonial $t) => ['id' => $t->id, 'quote' => $t->tr('quote'), 'author' => $t->tr('author')])->all(),
@@ -243,9 +241,64 @@ class SiteContent
     public static function signs(): array
     {
         return self::resolve(SignResource::collection(
-            Sign::query()->where('is_active', true)->with(['image', 'type', 'materials', 'sectors'])
+            Sign::query()->where('is_active', true)->with(['image', 'gallery', 'type', 'materials', 'sectors'])
                 ->orderBy('sort_order')->orderBy('id')->get(),
         ));
+    }
+
+    /** @return array<string, mixed> the filter choices of the sign catalogue */
+    private static function signMeta(): array
+    {
+        return [
+            'types' => self::categories('sign_type'),
+            'materials' => self::categories('sign_material'),
+            'sectors' => self::categories('sign_sector'),
+        ];
+    }
+
+    /** Signs shown on one page of the catalogue. */
+    public const SIGNS_PER_PAGE = 9;
+
+    /**
+     * One page of the sign catalogue. The filters (?type[]=, ?mat[]=, ?sec[]=) and the page (?page=)
+     * are applied here, so the browser only receives the signs it shows.
+     *
+     * @return array{signs: array<int, mixed>, signMeta: array<string, mixed>, signPage: array<string, mixed>}
+     */
+    public static function signCatalogue(Request $request): array
+    {
+        $filters = [];
+
+        foreach (['type', 'mat', 'sec'] as $key) {
+            $filters[$key] = collect((array) $request->query($key))
+                ->filter(fn ($v) => is_string($v) && $v !== '')->map(fn (string $v) => mb_substr($v, 0, 100))
+                ->unique()->values()->take(50)->all();
+        }
+
+        $query = Sign::query()->where('is_active', true)
+            ->when($filters['type'], fn ($q, $slugs) => $q->whereHas('type', fn ($t) => $t->whereIn('slug', $slugs)))
+            ->when($filters['mat'], fn ($q, $slugs) => $q->whereHas('materials', fn ($t) => $t->whereIn('slug', $slugs)))
+            ->when($filters['sec'], fn ($q, $slugs) => $q->whereHas('sectors', fn ($t) => $t->whereIn('slug', $slugs)));
+
+        $total = (clone $query)->count();
+        $last = max(1, (int) ceil($total / self::SIGNS_PER_PAGE));
+        $page = min(max(1, (int) $request->query('page', 1)), $last);
+
+        $signs = $query->with(['image', 'gallery', 'type', 'materials', 'sectors'])
+            ->orderBy('sort_order')->orderBy('id')->forPage($page, self::SIGNS_PER_PAGE)->get();
+
+        return [
+            'signs' => self::resolve(SignResource::collection($signs)),
+            'signMeta' => self::signMeta(),
+            'signPage' => [
+                'current' => $page,
+                'last' => $last,
+                'total' => $total,
+                'all' => Sign::query()->where('is_active', true)->count(),
+                'perPage' => self::SIGNS_PER_PAGE,
+                'filters' => $filters,
+            ],
+        ];
     }
 
     /** @return array<int, array{id: string, label: string, description: string, color: string|null}> */

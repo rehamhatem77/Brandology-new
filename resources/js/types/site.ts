@@ -74,6 +74,8 @@ export interface Sign {
     type: string;
     sym: string | null;
     image: string | null;
+    /** Extra pictures after the main one. */
+    gallery: string[];
     sizes: string[];
     mats: string[];
     sec: string[];
@@ -84,6 +86,18 @@ export interface Term {
     label: string;
     description: string;
     color: ServiceColor | null;
+}
+
+/** Where the sign catalogue is: one page of results, chosen on the server. */
+export interface SignPage {
+    current: number;
+    last: number;
+    /** signs that match the filters */
+    total: number;
+    /** every sign of the catalogue */
+    all: number;
+    perPage: number;
+    filters: { type: string[]; mat: string[]; sec: string[] };
 }
 
 export interface SignMeta {
@@ -114,6 +128,7 @@ export interface Collections {
     postCategories?: Term[];
     signs?: Sign[];
     signMeta?: SignMeta;
+    signPage?: SignPage;
     clientGroups?: ClientGroup[];
     testimonials?: Testimonial[];
 }

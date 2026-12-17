@@ -1,5 +1,6 @@
 import { useSignMeta, useSigns } from '@/lib/site/content';
 import { useEffect, useState } from 'react';
+import { hasDrawing } from '@/Data/signs';
 import { ProductCard, SignArt, defaultSize } from '@/components/site/Cards';
 import {
     CtaBand,
@@ -23,12 +24,20 @@ export default function SignDetail({ code = '' }: { code?: string }) {
     const [size, setSize] = useState(s ? defaultSize(s) : '');
     const [mat, setMat] = useState(s?.mats[0]);
     const [qty, setQty] = useState(1);
+    const [view, setView] = useState(0);
     useEffect(() => {
         setSize(s ? defaultSize(s) : '');
         setMat(s?.mats[0]);
         setQty(1);
+        setView(0);
     }, [code]); // reset when moving to another sign
     if (!s) return <NotFound back="/safety-signs" />;
+
+    // The drawing comes first; uploaded photos follow it in the gallery.
+    const photos = s.image ? [s.image, ...s.gallery] : [];
+    const items: string[] = [...(hasDrawing(s) ? ['drawing'] : []), ...photos];
+    const current = items[Math.min(view, items.length - 1)] ?? 'drawing';
+    const photo = current === 'drawing' ? undefined : current;
 
     const term = (list: typeof meta.types, id: string) =>
         list.find((x) => x.id === id);
@@ -79,13 +88,67 @@ export default function SignDetail({ code = '' }: { code?: string }) {
                 actions={null}
                 visual={
                     <div className="relative grid h-full w-full place-items-center rounded-[64px_18px_64px_18px] bg-white">
-                        <SignArt
-                            sign={s}
-                            className="block h-[62%] w-[62%] [&>svg]:h-full [&>svg]:w-full"
-                        />
+                        {photo ? (
+                            <img
+                                src={photo}
+                                alt={`${s.code} ${s.name}`}
+                                className="absolute start-[8%] top-[7%] h-[75%] w-[84%] object-contain"
+                            />
+                        ) : (
+                            <SignArt
+                                sign={s}
+                                drawing
+                                className="block h-[62%] w-[62%] [&>svg]:h-full [&>svg]:w-full"
+                            />
+                        )}
                         <span className="absolute start-6 bottom-6 rounded-full bg-black px-4 py-2 font-mono text-[13px] text-yellow">
                             ISO 7010 · {s.code}
                         </span>
+                        {items.length > 1 && (
+                            <div
+                                role="group"
+                                aria-label={d.gallery}
+                                className="absolute end-6 bottom-6 flex max-w-[55%] flex-wrap justify-end gap-2"
+                            >
+                                {items.map(
+                                    (item, i) => {
+                                        const isDrawing = item === 'drawing';
+                                        const active = item === current;
+                                        return (
+                                            <button
+                                                key={isDrawing ? 'drawing' : item}
+                                                type="button"
+                                                aria-label={
+                                                    isDrawing
+                                                        ? d.drawing
+                                                        : `${d.photo} ${i + (items[0] === 'drawing' ? 0 : 1)}`
+                                                }
+                                                aria-pressed={active}
+                                                onClick={() =>
+                                                    setView(i)
+                                                }
+                                                className={`h-14 w-14 overflow-hidden rounded-[10px] border-2 bg-white p-1 ${active ? 'border-fg' : 'border-line opacity-70 hover:opacity-100'}`}
+                                            >
+                                                {isDrawing ? (
+                                                    <SignArt
+                                                        sign={s}
+                                                        drawing
+                                                        className="block h-full w-full [&>svg]:h-full [&>svg]:w-full"
+                                                    />
+                                                ) : (
+                                                    <img
+                                                        src={item}
+                                                        alt=""
+                                                        loading="lazy"
+                                                        className="h-full w-full object-contain"
+                                                    />
+                                                )}
+                                            </button>
+                                        );
+                                    },
+                                )}
+                            </div>
+                        )}
                     </div>
                 }
             />

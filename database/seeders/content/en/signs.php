@@ -23,6 +23,9 @@ return [
         'eyebrow' => 'Safety signs in Egypt · ISO 7010',
     ],
     'detail' => [
+        'gallery' => 'Sign pictures',
+        'photo' => 'Photo',
+        'drawing' => 'Drawing',
         'details' => 'Details',
         'std' => 'Standard',
         'type' => 'Type',
@@ -1026,6 +1029,54 @@ return [
         'WH105' => [
             'name' => 'Loading Dock – Chock Wheels',
             'use' => 'Wheel chock reminder.',
+        ],
+        'P107' => [
+            'name' => 'Prohibition Signs Poster',
+            'use' => 'Nine common prohibition signs on one poster for site entrances and workshops.',
+        ],
+        'M107' => [
+            'name' => 'Mandatory Signs Poster',
+            'use' => 'Common mandatory PPE signs on one poster for site entrances and workshops.',
+        ],
+        'W107' => [
+            'name' => 'Hazard Warning Signs Poster',
+            'use' => 'Common hazard warning signs on one poster for plant rooms and work areas.',
+        ],
+        'F107' => [
+            'name' => 'Fire Fighting Equipment Signs Poster',
+            'use' => 'Fire-fighting equipment signs on one poster for fire points and escape routes.',
+        ],
+        'E107' => [
+            'name' => 'Safe Condition Signs Poster',
+            'use' => 'Green safe-condition signs on one poster for exits, first aid and emergency equipment.',
+        ],
+        'E108' => [
+            'name' => 'IMO Marine Safety Signs Poster',
+            'use' => 'IMO safety signs for vessels, offshore platforms and ports.',
+        ],
+        'NT106' => [
+            'name' => 'Crane Signals Chart',
+            'use' => 'Hand-signal chart for crane operators and banksmen.',
+        ],
+        'NT107' => [
+            'name' => 'Man Riding Tugger Signals',
+            'use' => 'Signal chart for man-riding tugger winch operations.',
+        ],
+        'NT108' => [
+            'name' => 'Work Permit in Operation Board',
+            'use' => 'Board that shows the work location and the permit in operation.',
+        ],
+        'NT109' => [
+            'name' => 'Safety Communications Board',
+            'use' => 'Board for daily safety messages, alerts and toolbox-talk topics.',
+        ],
+        'SA106' => [
+            'name' => 'Safe Lifting – Check Slings and Hooks',
+            'use' => 'Reminds crews to check slings, shackles and hooks before every lift.',
+        ],
+        'P108' => [
+            'name' => 'No Dirty Work Clothing in the Accommodation',
+            'use' => 'Keeps dirty work clothing out of the accommodation at all times.',
         ],
     ],
 ];

@@ -70,7 +70,7 @@ class SectionTypes
                 F::make('steps', 'repeater', ['fields' => [F::make('title'), F::make('text', 'textarea')]]),
             ]),
             'project_grid' => $type([], [], ['projects']),
-            'sign_catalogue' => $type([], [], ['signs']),
+            'sign_catalogue' => $type([], [], ['signCatalogue']),
             'promo_dark' => $type(
                 [...$head, F::make('lead', 'textarea'), F::make('button'), F::make('badge')],
                 [$image, F::make('url', 'link')],

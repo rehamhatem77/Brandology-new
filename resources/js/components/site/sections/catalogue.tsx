@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
 import { PostCard, ProductCard, ProjectCard } from '@/components/site/Cards';
 import Title from '@/components/site/Typography';
 import {
@@ -18,6 +19,7 @@ import {
     useProjects,
     useServices,
     useSignMeta,
+    useSignPage,
     useSigns,
 } from '@/lib/site/content';
 import { useLang } from '@/lib/site/i18n';
@@ -139,6 +141,7 @@ export function PostGrid({ page }: SectionProps) {
 }
 
 type FilterKey = 'type' | 'mat' | 'sec';
+type Filters = Record<FilterKey, string[]>;
 
 /** Page numbers to show: first, last and the ones around the current page (0 = gap). */
 const pageList = (current: number, pages: number): number[] => {
@@ -151,43 +154,56 @@ const pageList = (current: number, pages: number): number[] => {
     return out;
 };
 
-/** Signs shown on one catalogue page. */
-const PAGE_SIZE = 9;
+/** The address of one catalogue page: the server reads the filters and the page from it. */
+const catalogueQuery = (f: Filters, page: number) => {
+    const q = new URLSearchParams();
+    (['type', 'mat', 'sec'] as const).forEach((k) =>
+        f[k].forEach((v) => q.append(`${k}[]`, v)),
+    );
+    if (page > 1) q.set('page', String(page));
+    const text = q.toString();
+    return text ? `?${text}` : '';
+};
 
-/** The sign catalogue with its filters. */
+/** The sign catalogue with its filters. Filtering and paging are done by the server. */
 export function SignCatalogue({ page }: SectionProps) {
     const { __ } = useLang();
+    const { url } = usePage();
+    const path = url.split('?')[0];
     const signs = useSigns();
     const meta = useSignMeta();
-    const [f, setF] = useState<Record<FilterKey, string[]>>({
-        type: [],
-        mat: [],
-        sec: [],
-    });
-    const [page_, setPage] = useState(1);
+    const info = useSignPage();
+    const [f, setF] = useState<Filters>(info.filters);
     const top = useRef<HTMLDivElement>(null);
+    const key = JSON.stringify(info.filters);
+    // follow the address when it changes (back button, links)
+    useEffect(() => setF(info.filters), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const visit = (next: Filters, n = 1) =>
+        router.get(
+            path + catalogueQuery(next, n),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+                only: ['collections'],
+            },
+        );
     const toggle = (group: FilterKey, v: string) => {
-        setPage(1);
-        setF((prev) => ({
-            ...prev,
-            [group]: prev[group].includes(v)
-                ? prev[group].filter((x) => x !== v)
-                : [...prev[group], v],
-        }));
+        const next = {
+            ...f,
+            [group]: f[group].includes(v)
+                ? f[group].filter((x) => x !== v)
+                : [...f[group], v],
+        };
+        setF(next);
+        visit(next);
     };
-    const list = signs.filter(
-        (x) =>
-            (!f.type.length || f.type.includes(x.type)) &&
-            (!f.mat.length || f.mat.some((m) => x.mats.includes(m))) &&
-            (!f.sec.length || f.sec.some((k) => x.sec.includes(k))),
-    );
-    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-    const current = Math.min(page_, pages);
-    const shown = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-    const goTo = (n: number) => {
-        setPage(n);
+    const pageHref = (n: number) => path + catalogueQuery(info.filters, n);
+    const scrollTop = () =>
         top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    const linkClass =
+        'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] border-2 border-fg px-3 text-[15px] no-underline';
     const options = (terms: typeof meta.types) =>
         terms.map((t): [string, string] => [t.id, t.label]);
     const groups: Array<[FilterKey, string, Array<[string, string]>]> = [
@@ -233,60 +249,90 @@ export function SignCatalogue({ page }: SectionProps) {
                             className="font-mono text-[13px] text-dim rtl:font-arabic"
                         >
                             {__('signs.page.count', {
-                                count: list.length,
-                                total: signs.length,
+                                count: info.total,
+                                total: info.all,
                             })}
                         </span>
                     </div>
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
-                        {shown.map((x) => (
+                        {signs.map((x) => (
                             <ProductCard key={x.code} sign={x} />
                         ))}
                     </div>
-                    {pages > 1 && (
+                    {info.last > 1 && (
                         <nav
                             aria-label={__('signs.page.pageLabel', {
-                                current,
-                                last: pages,
+                                current: info.current,
+                                last: info.last,
                             })}
                             className="mt-10 flex flex-wrap items-center justify-center gap-2"
                         >
-                            <button
-                                type="button"
-                                disabled={current === 1}
-                                onClick={() => goTo(current - 1)}
-                                className="min-h-11 rounded-[10px] border-2 border-fg px-4 text-[15px] disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                {__('signs.page.prev')}
-                            </button>
-                            {pageList(current, pages).map(
-                                (n, idx) =>
-                                    n === 0 ? (
-                                        <span key={`gap${idx}`} aria-hidden="true" className="px-1 text-dim">
-                                            …
-                                        </span>
-                                    ) : (
-                                    <button
+                            {info.current > 1 ? (
+                                <Link
+                                    href={pageHref(info.current - 1)}
+                                    preserveState
+                                    preserveScroll
+                                    only={['collections']}
+                                    onSuccess={scrollTop}
+                                    className={linkClass}
+                                >
+                                    {__('signs.page.prev')}
+                                </Link>
+                            ) : (
+                                <span
+                                    aria-disabled="true"
+                                    className={`${linkClass} cursor-not-allowed opacity-40`}
+                                >
+                                    {__('signs.page.prev')}
+                                </span>
+                            )}
+                            {pageList(info.current, info.last).map((n, i) =>
+                                n === 0 ? (
+                                    <span
+                                        key={`gap${i}`}
+                                        aria-hidden="true"
+                                        className="px-1 text-dim"
+                                    >
+                                        …
+                                    </span>
+                                ) : (
+                                    <Link
                                         key={n}
-                                        type="button"
+                                        href={pageHref(n)}
+                                        preserveState
+                                        preserveScroll
+                                        only={['collections']}
+                                        onSuccess={scrollTop}
                                         aria-current={
-                                            n === current ? 'page' : undefined
+                                            n === info.current
+                                                ? 'page'
+                                                : undefined
                                         }
-                                        onClick={() => goTo(n)}
-                                        className={`min-h-11 min-w-11 rounded-[10px] border-2 border-fg px-3 text-[15px] ${n === current ? 'bg-fg text-surface' : ''}`}
+                                        className={`${linkClass} ${n === info.current ? 'bg-fg text-surface' : ''}`}
                                     >
                                         {n}
-                                    </button>
+                                    </Link>
                                 ),
                             )}
-                            <button
-                                type="button"
-                                disabled={current === pages}
-                                onClick={() => goTo(current + 1)}
-                                className="min-h-11 rounded-[10px] border-2 border-fg px-4 text-[15px] disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                {__('signs.page.next')}
-                            </button>
+                            {info.current < info.last ? (
+                                <Link
+                                    href={pageHref(info.current + 1)}
+                                    preserveState
+                                    preserveScroll
+                                    only={['collections']}
+                                    onSuccess={scrollTop}
+                                    className={linkClass}
+                                >
+                                    {__('signs.page.next')}
+                                </Link>
+                            ) : (
+                                <span
+                                    aria-disabled="true"
+                                    className={`${linkClass} cursor-not-allowed opacity-40`}
+                                >
+                                    {__('signs.page.next')}
+                                </span>
+                            )}
                         </nav>
                     )}
                 </div>
