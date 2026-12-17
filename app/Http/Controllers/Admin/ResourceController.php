@@ -68,23 +68,25 @@ abstract class ResourceController extends Controller
         $search = trim((string) $request->query('search'));
         $query = $this->query($request);
 
-        if ($search !== '') {
-            $like = "%{$search}%";
+       if ($search !== '') {
+    $like = "%{$search}%";
 
-            $query->where(function (Builder $q) use ($like) {
-                if ($this->searchTranslations !== []) {
-                    $q->whereHas('translations', fn (Builder $t) => $t->where(function (Builder $w) use ($like) {
-                        foreach ($this->searchTranslations as $column) {
-                            $w->orWhereLike($column, $like);
-                        }
-                    }));
-                }
-
-                foreach ($this->searchColumns as $column) {
-                    $q->orWhereLike($column, $like);
-                }
+    $query->where(function (Builder $q) use ($like) {
+        if ($this->searchTranslations !== []) {
+            $q->whereHas('translations', function (Builder $t) use ($like) {
+                $t->where(function (Builder $w) use ($like) {
+                    foreach ($this->searchTranslations as $column) {
+                        $w->orWhere($column, 'LIKE', $like);
+                    }
+                });
             });
         }
+
+        foreach ($this->searchColumns as $column) {
+            $q->orWhere($column, 'LIKE', $like);
+        }
+    });
+}
 
         $rows = $query->paginate(20)->withQueryString()
             ->through(fn (Model $record) => ['id' => $record->getKey(), 'cells' => $this->row($record)]);

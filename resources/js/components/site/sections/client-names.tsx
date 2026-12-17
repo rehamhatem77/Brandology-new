@@ -26,14 +26,14 @@ export default function ClientNames({
                             const inner = client.logo ? (
                                 <>
                                     <img
-                                        src={client.logo}
-                                        alt={client.name}
-                                        loading="lazy"
-                                        className="h-full w-full object-contain p-1"
-                                    />
+    src={client.logo}
+    alt={client.name}
+    loading="lazy"
+    className="absolute inset-0 m-auto h-[75%] w-[75%] object-contain object-center"
+/>
                                     <span
                                         aria-hidden="true"
-                                        className="absolute inset-0 grid place-items-center bg-black/85 p-4 text-lg leading-tight font-extrabold text-white uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:font-arabic rtl:normal-case"
+                                        className="absolute inset-0 grid place-items-center bg-black/75 p-4 text-md leading-tight font-bold text-white uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:font-arabic rtl:normal-case"
                                     >
                                         {client.name}
                                     </span>
