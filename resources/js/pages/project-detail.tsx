@@ -11,7 +11,8 @@ import {
 import { sized } from '@/Data/images';
 import { useLang } from '@/lib/site/i18n';
 import type { ProjectDetail } from '@/types/site';
-
+import { useEffect, useState } from 'react';
+import { X, ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react';
 /** /projects/{slug}. The case study parts show only when they were filled in. */
 export default function ProjectDetailPage({
     project: p,
@@ -19,6 +20,39 @@ export default function ProjectDetailPage({
     project: ProjectDetail;
 }) {
     const { __ } = useLang();
+const [activeImage, setActiveImage] = useState<number | null>(null);
+
+const closePreview = () => setActiveImage(null);
+
+const showNext = () => {
+    if (activeImage === null) return;
+    setActiveImage((activeImage + 1) % p.gallery.length);
+};
+
+const showPrevious = () => {
+    if (activeImage === null) return;
+    setActiveImage(
+        (activeImage - 1 + p.gallery.length) % p.gallery.length,
+    );
+};
+
+useEffect(() => {
+    if (activeImage === null) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') closePreview();
+        if (e.key === 'ArrowRight') showNext();
+        if (e.key === 'ArrowLeft') showPrevious();
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+        document.removeEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = '';
+    };
+}, [activeImage]);
     return (
         <>
             <PageHero
@@ -51,7 +85,7 @@ export default function ProjectDetailPage({
                     <img
                         src={sized(p.cover, 1600, 700)}
                         alt=""
-                        className="aspect-[16/7] w-full object-cover"
+                        className="aspect-[16/7]  w-full object-cover"
                     />
                 </div>
             )}
@@ -98,33 +132,92 @@ export default function ProjectDetailPage({
                 </Section>
             )}
 
-            {p.gallery.length > 0 && (
-                <Section>
-                    <div
-                        className={`grid gap-4 ${p.gallery.length > 1 ? 'md:grid-cols-[2fr_1fr]' : ''}`}
-                    >
-                        <img
-                            src={sized(p.gallery[0].url, 1000, 760)}
-                            alt={p.gallery[0].alt}
-                            loading="lazy"
-                            className="h-full w-full rounded-[10px] object-cover"
-                        />
-                        {p.gallery.length > 1 && (
-                            <div className="grid gap-4">
-                                {p.gallery.slice(1).map((picture) => (
-                                    <img
-                                        key={picture.url}
-                                        src={sized(picture.url, 600, 370)}
-                                        alt={picture.alt}
-                                        loading="lazy"
-                                        className="h-full w-full rounded-[10px] object-cover"
-                                    />
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </Section>
-            )}
+           
+{p.gallery.length > 0 && (
+    <Section>
+        <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+            {p.gallery.map((picture, index) => (
+                <button
+                    key={picture.url}
+                    type="button"
+                    onClick={() => setActiveImage(index)}
+                    className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl text-left"
+                    aria-label={`Preview image ${index + 1}`}
+                >
+                    <img
+                        src={sized(picture.url, 900, 1200)}
+                        alt={picture.alt}
+                        loading="lazy"
+                        className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-300 group-hover:bg-ink/30">
+                        <ZoomIn className="text-white opacity-0 transition-opacity group-hover:opacity-100" />
+                    </span>
+                </button>
+            ))}
+        </div>
+    </Section>
+)}
+
+{activeImage !== null && (
+    <div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-md"
+        onClick={closePreview}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Image preview"
+    >
+        <button
+            onClick={closePreview}
+            className="absolute top-5 right-5 z-10 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20"
+            aria-label="Close preview"
+        >
+            <X size={24} />
+        </button>
+
+        {p.gallery.length > 1 && (
+            <>
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        showPrevious();
+                    }}
+                    className="absolute left-4 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
+                    aria-label="Previous image"
+                >
+                    <ChevronLeft size={26} />
+                </button>
+
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        showNext();
+                    }}
+                    className="absolute right-4 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
+                    aria-label="Next image"
+                >
+                    <ChevronRight size={26} />
+                </button>
+            </>
+        )}
+
+        <div
+            className="flex h-full w-full flex-col items-center justify-center gap-4"
+            onClick={(e) => e.stopPropagation()}
+        >
+            <img
+                src={sized(p.gallery[activeImage].url, 1800, 1800)}
+                alt={p.gallery[activeImage].alt}
+                className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
+            />
+
+            <span className="font-mono text-xs text-white/60">
+                {activeImage + 1} / {p.gallery.length}
+            </span>
+        </div>
+    </div>
+)}
+
 
             <CtaBand
                 title={__('projects.detail.ctaTitle')}
