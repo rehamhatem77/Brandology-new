@@ -27,12 +27,16 @@ export interface Service {
 }
 
 export interface Project {
-    id: string;
+     id: string;
     title: string;
     tag: string;
     text: string;
     img: string | null;
     cats: string[];
+    gallery: Array<{
+        url: string;
+        alt: string;
+    }>;
 }
 
 export interface ProjectDetail {

@@ -23,6 +23,10 @@ class ProjectResource extends JsonResource
             'text' => $this->tr('summary'),
             'img' => $this->image?->url(),
             'cats' => $this->services->pluck('slug')->all(),
+'gallery' => $this->gallery->map(fn ($media) => [
+                'url' => $media->url(),
+                'alt' => $this->tr('title'),
+            ])->values()->all(),
         ];
     }
 }

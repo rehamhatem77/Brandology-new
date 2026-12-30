@@ -74,34 +74,44 @@ export function ProjectCard({
     project,
     dark,
     className,
+    onPreview,
 }: {
     project: Project;
     dark?: boolean;
     className?: string;
+    onPreview: () => void;
 }) {
     const { __ } = useLang();
+
     return (
         <Reveal className={className}>
-            <L
-                to={`/projects/${project.id}`}
+            <button
+                type="button"
+                onClick={onPreview}
                 data-cursor={__('ui.view')}
-                className="group grid gap-3.5 no-underline"
+                aria-label={`${__('ui.view')} ${project.title}`}
+                className="group grid w-full gap-3.5 text-start"
             >
                 <div className="aspect-[4/3] overflow-hidden rounded-[48px_14px_48px_14px] bg-black transition-[border-radius] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:rounded-[14px_48px_14px_48px]">
-                    <img
-                        src={sized(project.img, 800, 600)}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover contrast-[1.05] saturate-[.75] transition duration-700 group-hover:scale-110 group-hover:saturate-100"
-                    />
+                    {project.img && (
+                        <img
+                            src={sized(project.img, 800, 600)}
+                            alt={project.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover contrast-[1.05] saturate-[.75] transition duration-700 group-hover:scale-110 group-hover:saturate-100"
+                        />
+                    )}
                 </div>
+
                 <Tag service={project.cats[0]}>{project.tag}</Tag>
+
                 <Title
                     level="item"
                     className="transition-colors group-hover:text-orange"
                 >
                     {project.title}
                 </Title>
+
                 <p
                     className={
                         dark
@@ -111,7 +121,7 @@ export function ProjectCard({
                 >
                     {project.text}
                 </p>
-            </L>
+            </button>
         </Reveal>
     );
 }

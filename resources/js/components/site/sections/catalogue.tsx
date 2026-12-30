@@ -2,6 +2,8 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { PostCard, ProductCard, ProjectCard } from '@/components/site/Cards';
 import Title from '@/components/site/Typography';
+import ProjectPreview from '@/components/site/ProjectPreview';
+import type { Project } from '@/types/site';
 import {
     Button,
     Checks,
@@ -85,11 +87,16 @@ export function ServiceList() {
 export function ProjectGrid({ page }: SectionProps) {
     const { __ } = useLang();
     const [filter, setFilter] = useState('all');
+    const [selectedProject, setSelectedProject] =
+        useState<Project | null>(null);
+
     const projects = useProjects();
     const services = useServices();
+
     const list = projects.filter(
         (x) => filter === 'all' || x.cats.includes(filter),
     );
+
     return (
         <Section>
             <Chips
@@ -98,14 +105,26 @@ export function ProjectGrid({ page }: SectionProps) {
                 onChange={setFilter}
                 options={[
                     ['all', __('common.all')],
-                    ...services.map((s): [string, string] => [s.id, s.title]),
+                    ...services.map(
+                        (s): [string, string] => [s.id, s.title],
+                    ),
                 ]}
             />
+
             <div className="grid gap-6 md:grid-cols-3">
                 {list.map((project) => (
-                    <ProjectCard key={project.id} project={project} />
+                    <ProjectCard
+                        key={project.id}
+                        project={project}
+                        onPreview={() => setSelectedProject(project)}
+                    />
                 ))}
             </div>
+
+            <ProjectPreview
+                project={selectedProject}
+                onClose={() => setSelectedProject(null)}
+            />
         </Section>
     );
 }

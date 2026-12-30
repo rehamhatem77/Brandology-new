@@ -225,7 +225,7 @@ class SiteContent
     public static function projects(): array
     {
         return self::resolve(ProjectResource::collection(
-            Project::query()->published()->with(['image', 'services'])->get(),
+            Project::query()->published()->with(['image', 'services','gallery'])->get(),
         ));
     }
 

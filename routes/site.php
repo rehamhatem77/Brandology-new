@@ -28,7 +28,7 @@ $pages = static function (): void {
     Route::get('services/{id}', [Site\ServiceController::class, 'show'])->name('services.show');
     // The case study used to have a fixed address.
     Route::get('projects/case-study', fn () => redirect(app()->getLocale() === 'ar' ? '/ar/projects/offshore' : '/projects/offshore', 301));
-    Route::get('projects/{slug}', [Site\ProjectController::class, 'show'])->name('projects.show');
+    // Route::get('projects/{slug}', [Site\ProjectController::class, 'show'])->name('projects.show');
     Route::get('safety-signs/{code}', [Site\SignController::class, 'show'])->name('safety-signs.show');
     Route::get('blog/{id}', [Site\PostController::class, 'show'])->name('blog.show');
 
