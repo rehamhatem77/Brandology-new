@@ -86,15 +86,35 @@ export function ServiceList() {
 
 export function ProjectGrid({ page }: SectionProps) {
     const { __ } = useLang();
-    const [filter, setFilter] = useState('all');
-    const [selectedProject, setSelectedProject] =
-        useState<Project | null>(null);
+    const { url } = usePage();
 
     const projects = useProjects();
     const services = useServices();
 
+    // Read category from URL
+    const requestedCategory =
+        new URLSearchParams(url.split('?')[1] ?? '')
+            .get('category') ?? 'all';
+
+    const initialFilter = services.some(
+        (service) => service.id === requestedCategory,
+    )
+        ? requestedCategory
+        : 'all';
+
+    const [filter, setFilter] = useState(initialFilter);
+
+    const [selectedProject, setSelectedProject] =
+        useState<Project | null>(null);
+
+    // Keep filters synchronized with browser navigation.
+    useEffect(() => {
+        setFilter(initialFilter);
+    }, [initialFilter]);
+
     const list = projects.filter(
-        (x) => filter === 'all' || x.cats.includes(filter),
+        (project) =>
+            filter === 'all' || project.cats.includes(filter),
     );
 
     return (
@@ -106,7 +126,10 @@ export function ProjectGrid({ page }: SectionProps) {
                 options={[
                     ['all', __('common.all')],
                     ...services.map(
-                        (s): [string, string] => [s.id, s.title],
+                        (service): [string, string] => [
+                            service.id,
+                            service.title,
+                        ],
                     ),
                 ]}
             />
@@ -120,6 +143,12 @@ export function ProjectGrid({ page }: SectionProps) {
                     />
                 ))}
             </div>
+
+            {list.length === 0 && (
+                <div className="py-16 text-center text-dim">
+                    No projects found in this category.
+                </div>
+            )}
 
             <ProjectPreview
                 project={selectedProject}

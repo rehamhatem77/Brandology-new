@@ -28,6 +28,9 @@ class ServiceController extends SiteController
             'process' => $process
                 ? SiteContent::sectionContent($process, SectionTypes::find('process')['content'] ?? [])
                 : null,
+            'collections' => [
+                'projects' => SiteContent::projects(),
+            ],
             'seo' => SiteContent::seo($service, [
                 'title' => (string) $service->tr('title'),
                 'description' => (string) $service->tr('intro'),

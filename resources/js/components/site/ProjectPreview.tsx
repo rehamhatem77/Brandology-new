@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { sized } from '@/Data/images';
 import type { Project } from '@/types/site';
+import BeforeAfter from '@/components/site/BeforeAfter';
 
 type ProjectPreviewProps = {
     project: Project | null;
@@ -25,7 +26,17 @@ export default function ProjectPreview({
                   all.findIndex((item) => item.url === image.url) === index,
           )
         : [];
-
+const isPhotography = (project: Project) =>
+    [project.tag, ...project.cats]
+        .some(value =>
+            value?.toLowerCase().includes('photo')
+        );
+const comparisonImages = project
+    ? (project.gallery ?? []).filter(
+          (image, index, all) =>
+              all.findIndex((item) => item.url === image.url) === index,
+      )
+    : [];
     // Background scroll lock
     useEffect(() => {
         if (!project) {
@@ -283,8 +294,8 @@ export default function ProjectPreview({
 
                             {/* TITLE */}
                             <h2 className="
-                                max-w-[500px]
-                                text-[clamp(1.7rem,5vw,4.5rem)]
+                                max-w-[400px]
+                                text-[clamp(1.2rem,3vw,3.5rem)]
                                 font-semibold
                                 leading-[.98]
                                 tracking-[-.065em]
@@ -439,128 +450,109 @@ export default function ProjectPreview({
                         </header>
 
                         {/* MASONRY GALLERY */}
-                        <div className="
-                            px-3 py-4
-                            sm:px-6 sm:py-6
-                            lg:px-8 lg:py-8
-                            xl:px-10
-                        ">
-                            {images.length > 0 ? (
-                                <div className="
-                                    columns-1
-                                    gap-3
+                       
+{/* PROJECT GALLERY */}
+<div className="
+    px-3 py-4
+    sm:px-6 sm:py-6
+    lg:px-8 lg:py-8
+    xl:px-10
+">
+    {images.length > 0 ? (
+        isPhotography(project) ? (
+            <div className="mx-auto max-w-5xl">
 
-                                    sm:columns-2
-                                    sm:gap-4
+                {/* COMPARISON INTRO */}
+                <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p className="mb-2 text-[9px] font-bold uppercase tracking-[.2em] text-[#f99d1b]">
+                            The transformation
+                        </p>
 
-                                    lg:gap-5
-                                ">
-                                    {images.map((image, index) => (
-                                        <div
-                                            key={`${image.url}-${index}`}
-                                            className={`
-                                                group relative mb-3
-                                                block w-full
-                                                break-inside-avoid
-                                                overflow-hidden
-                                                bg-[#e9e4dc]
-                                                sm:mb-4
+                        <h3 className="text-2xl font-semibold tracking-tight">
+                            Before & After
+                        </h3>
 
-                                                ${
-                                                    index % 4 === 0
-                                                        ? 'rounded-[4px_24px_4px_4px] sm:rounded-[4px_36px_4px_4px]'
-                                                        : index % 4 === 1
-                                                          ? 'rounded-[4px]'
-                                                          : index % 4 === 2
-                                                            ? 'rounded-[24px_4px_4px_4px] sm:rounded-[36px_4px_4px_4px]'
-                                                            : 'rounded-[4px_4px_24px_4px] sm:rounded-[4px_4px_36px_4px]'
-                                                }
-                                            `}
-                                        >
-                                            <img
-                                                src={sized(image.url, 1100, 1400)}
-                                                alt={image.alt || project.title}
-                                                loading="lazy"
-                                                className="
-                                                    block h-auto w-full
-                                                    transition duration-700
-                                                    ease-out
-                                                    group-hover:scale-[1.025]
-                                                "
-                                            />
+                        <p className="mt-2 text-sm text-[#99938c]">
+                            Drag the slider to explore the transformation.
+                        </p>
+                    </div>
 
-                                            <span className="
-                                                pointer-events-none
-                                                absolute inset-0
-                                                flex items-end justify-between
-                                                bg-gradient-to-t
-                                                from-black/35
-                                                via-transparent
-                                                to-transparent
-                                                p-3
+                    <span className="text-[10px] tracking-widest text-[#99938c]">
+                        {String(Math.floor(images.length / 2)).padStart(2, '0')}
+                        {' '}COMPARISONS
+                    </span>
+                </div>
 
-                                                opacity-0
-                                                transition duration-300
-                                                group-hover:opacity-100
-                                            ">
-                                                <span className="
-                                                    text-[9px] font-medium
-                                                    tracking-[.15em]
-                                                    text-white
-                                                ">
-                                                    BRANDology / {String(index + 1).padStart(2, '0')}
-                                                </span>
+                {/* BEFORE / AFTER COMPARISONS */}
+                <div className="grid gap-7">
+                    {Array.from(
+                        { length: Math.floor(comparisonImages.length / 2) },
+                        (_, index) => (
+                            <BeforeAfter
+                                key={`${comparisonImages[index * 2].url}-${index}`}
+                                before={comparisonImages[index * 2]}
+                                after={comparisonImages[index * 2 + 1]}
+                                title={project.title}
+                                index={index}
+                            />
+                        )
+                    )}
+                </div>
 
-                                                <span className="
-                                                    grid h-8 w-8
-                                                    place-items-center
-                                                    rounded-full bg-white
-                                                    text-lg text-[#16171c]
-                                                ">
-                                                    ↗
-                                                </span>
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="
-                                    grid min-h-64
-                                    place-items-center
-                                    text-sm text-[#99938c]
-                                ">
-                                    No gallery images available.
-                                </div>
+                {/* UNPAIRED IMAGE */}
+                {comparisonImages.length % 2 !== 0 && (
+                    <div className="mt-7 overflow-hidden rounded-2xl">
+                        <img
+                            src={sized(
+                                images[images.length - 1].url,
+                                1400,
+                                1100
                             )}
+                            alt={images[images.length - 1].alt || project.title}
+                            loading="lazy"
+                            className="h-auto w-full"
+                        />
+                    </div>
+                )}
+            </div>
+        ) : (
+            /* NORMAL MASONRY GALLERY */
+            <div className="columns-1 gap-3 sm:columns-2 sm:gap-4 lg:gap-5">
+                {images.map((image, index) => (
+                    <div
+                        key={`${image.url}-${index}`}
+                        className="
+                            group relative mb-3 block w-full
+                            break-inside-avoid overflow-hidden
+                            rounded-xl bg-[#e9e4dc]
+                            sm:mb-4
+                        "
+                    >
+                        <img
+                            src={sized(image.url, 1100, 1400)}
+                            alt={image.alt || project.title}
+                            loading="lazy"
+                            className="
+                                block h-auto w-full
+                                transition duration-700 ease-out
+                                group-hover:scale-[1.025]
+                            "
+                        />
+                    </div>
+                ))}
+            </div>
+        )
+    ) : (
+        <div className="
+            grid min-h-64 place-items-center
+            text-sm text-[#99938c]
+        ">
+            No gallery images available.
+        </div>
+    )}
+</div>
 
-                            {/* GALLERY FOOTER */}
-                            <div className="
-                                mt-7 flex flex-wrap
-                                items-center justify-between
-                                gap-3
-                                border-t border-black/10
-                                py-5
-                                sm:mt-10
-                            ">
-                                <span className="
-                                    text-[9px] uppercase
-                                    tracking-[.15em]
-                                    text-[#99938c]
-                                    sm:text-[10px]
-                                    sm:tracking-[.2em]
-                                ">
-                                    Brandology Creative Studio
-                                </span>
-
-                                <span className="
-                                    text-[10px] font-medium
-                                    text-[#f29b20]
-                                    sm:text-xs
-                                ">
-                                    Made to make an impact.
-                                </span>
-                            </div>
-                        </div>
                     </main>
                 </section>
             </div>
