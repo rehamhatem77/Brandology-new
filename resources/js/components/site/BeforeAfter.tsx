@@ -19,7 +19,7 @@ export default function BeforeAfter({
 
     return (
         <article className="mb-6 overflow-hidden rounded-2xl bg-white shadow-sm">
-            <div className="relative aspect-[4/3] select-none overflow-hidden bg-[#e9e4dc]">
+            <div className="relative aspect-[2/1]  select-none overflow-hidden bg-[#e9e4dc]">
 
                 {/* AFTER - Background image */}
                 <img
