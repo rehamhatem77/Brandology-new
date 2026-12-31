@@ -21,8 +21,7 @@ export default function ThemeToggle() {
                 const r = e.currentTarget.getBoundingClientRect();
                 toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
             }}
-            className="group relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white/25 text-white transition-colors hover:border-orange hover:text-orange"
-        >
+className="group relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-white/25 text-white transition-colors hover:border-orange hover:text-orange sm:h-10 sm:w-10"        >
             <svg
                 viewBox="0 0 24 24"
                 fill="none"

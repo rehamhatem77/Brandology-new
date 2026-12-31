@@ -22,7 +22,7 @@ export default function NavLinks() {
     return (
         <nav
             aria-label={__('ui.mainNav')}
-            className="hidden items-center gap-0.5 min-[1100px]:flex"
+            className="hidden min-[1100px]:flex items-center gap-0.5 xl:gap-1"
         >
             {menus.header.map((item) => (
                 <MenuAnchor
@@ -30,7 +30,7 @@ export default function NavLinks() {
                     item={item}
                     aria-current={active(item.url) ? 'page' : undefined}
                     className={cx(
-                        'rounded-full px-3.5 py-2.5 text-[14px] font-semibold tracking-[.02em] no-underline transition-all duration-300 hover:-rotate-2 hover:scale-105 hover:bg-white/10 rtl:text-[15px]',
+                        'rounded-full px-2.5 xl:px-3.5 py-2.5 text-[13px] xl:text-[14px] font-semibold tracking-[.02em] no-underline transition-all duration-300 hover:bg-white/10 rtl:text-[14px]',
                         active(item.url)
                             ? 'bg-orange text-black hover:bg-orange'
                             : 'text-[#d6d6d9] hover:text-white',

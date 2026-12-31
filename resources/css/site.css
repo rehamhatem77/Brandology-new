@@ -22,21 +22,17 @@
     --color-green: #13804f;
     --color-danger: #b42318;
     --color-sign-red: #c0362c;
-
     /* mood-aware surfaces (channel variables are set on .brd-site / .brd-dark below) */
     --color-surface: rgb(var(--brd-surface));
     --color-surface2: rgb(var(--brd-surface2));
     --color-fg: rgb(var(--brd-fg));
     --color-dim: rgb(var(--brd-dim));
     --color-line: rgb(var(--brd-line));
-
     --font-display: 'Archivo', 'IBM Plex Sans Arabic', system-ui, sans-serif;
     --font-body: 'Roboto', 'IBM Plex Sans Arabic', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
     --font-arabic: 'IBM Plex Sans Arabic', 'Roboto', sans-serif;
-
     --container-site: 1240px;
-
     --text-h1: clamp(40px, 6.4vw, 84px);
     --text-h1--line-height: 1.05;
     --text-h1-sm: clamp(32px, 4.8vw, 64px);
@@ -45,7 +41,6 @@
     --text-h2--line-height: 1.05;
     --text-lead: clamp(17px, 1.6vw, 20px);
     --text-lead--line-height: 1.6;
-
     --animate-rise: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     @keyframes rise {
         from {
@@ -76,6 +71,7 @@
     --brd-line: 230 230 230;
     color-scheme: light;
 }
+
 .brd-site.brd-dark {
     --brd-surface: 31 32 40;
     --brd-surface2: 38 39 49;
@@ -137,35 +133,29 @@
         @apply mx-auto w-full max-w-site px-5;
     }
     .brd-site .eyebrow {
-        @apply inline-flex items-center gap-2.5 font-mono text-[13px] font-medium tracking-[.12em] text-orange uppercase before:h-0.5 before:w-[22px] before:bg-current before:content-[''] rtl:font-arabic;
+        @apply inline-flex items-center gap-2.5 font-mono text-[13px] font-medium tracking-[.12em] text-orange uppercase before: h-0.5 before: w-[22px] before: bg-current before: content-[''] rtl: font-arabic;
     }
     .brd-site .lead {
         @apply max-w-[60ch] text-lead text-dim;
     }
     .brd-site .stripe {
         height: 14px;
-        background: repeating-linear-gradient(
-            -45deg,
-            var(--color-yellow) 0 18px,
-            var(--color-black) 18px 36px
-        );
+        background: repeating-linear-gradient( -45deg, var(--color-yellow) 0 18px, var(--color-black) 18px 36px);
     }
     [dir='rtl'] .brd-site .stripe {
-        background: repeating-linear-gradient(
-            45deg,
-            var(--color-yellow) 0 18px,
-            var(--color-black) 18px 36px
-        );
+        background: repeating-linear-gradient( 45deg, var(--color-yellow) 0 18px, var(--color-black) 18px 36px);
     }
     .brd-site .field-input {
-        @apply w-full rounded-[10px] border-2 border-line bg-surface p-3.5 font-body text-base text-fg focus:border-orange focus:outline-none rtl:font-arabic;
+        @apply w-full rounded-[10px] border-2 border-line bg-surface p-3.5 font-body text-base text-fg focus: border-orange focus: outline-none rtl: font-arabic;
     }
     .brd-site .field-label {
-        @apply font-display text-[13px] font-bold tracking-[.05em] uppercase rtl:font-arabic;
+        @apply font-display text-[13px] font-bold tracking-[.05em] uppercase rtl: font-arabic;
     }
 }
 
+
 /* ===== Motion (GSAP / Three.js) ===== */
+
 .sw {
     display: inline-block;
     overflow: hidden;
@@ -173,10 +163,12 @@
     padding-bottom: 0.12em;
     margin-bottom: -0.12em;
 }
+
 .sw-i {
     display: inline-block;
     will-change: transform;
 }
+
 .motion-progress {
     position: fixed;
     top: 0;
@@ -189,9 +181,11 @@
     z-index: 70;
     pointer-events: none;
 }
+
 [dir='rtl'] .motion-progress {
     transform-origin: 100% 50%;
 }
+
 .cursor-dot,
 .cursor-ring {
     position: fixed;
@@ -201,16 +195,19 @@
     z-index: 90;
     border-radius: 50%;
 }
+
 .cursor-dot {
     width: 6px;
     height: 6px;
     background: #f99d1b;
 }
+
 .cursor-ring {
     width: 36px;
     height: 36px;
     border: 1.5px solid #f99d1b;
 }
+
 .motion-line {
     position: absolute;
     inset-inline-start: -2px;
@@ -221,11 +218,13 @@
     transform-origin: top;
     z-index: 1;
 }
+
 [data-tilt] {
     position: relative;
     transform-style: preserve-3d;
     will-change: transform;
 }
+
 [data-tilt]::after {
     content: '';
     position: absolute;
@@ -234,21 +233,21 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.35s;
-    background: radial-gradient(
-        260px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(249, 157, 27, 0.16),
-        transparent 65%
-    );
+    background: radial-gradient( 260px circle at var(--mx, 50%) var(--my, 50%), rgba(249, 157, 27, 0.16), transparent 65%);
 }
+
 [data-tilt]:hover::after {
     opacity: 1;
 }
+
 [data-parallax] {
     overflow: hidden;
 }
+
 [data-magnetic] {
     will-change: transform;
 }
+
 @media (prefers-reduced-motion: reduce) {
     .cursor-dot,
     .cursor-ring,
@@ -257,18 +256,25 @@
     }
 }
 
+
 /* ===== Soft shapes, tape, smooth scroll ===== */
+
+
 /* eyebrow labels: darker orange on light sheets for contrast */
+
 .brd-site :is(.bg-surface, .bg-surface2) .eyebrow {
     color: #a85a00;
 }
+
 .brd-site.brd-dark :is(.bg-surface, .bg-surface2) .eyebrow {
     color: #f99d1b;
 }
+
 .dots {
     background-image: radial-gradient(currentColor 1.8px, transparent 2.2px);
     background-size: 16px 16px;
 }
+
 .cursor-bubble {
     position: fixed;
     left: 0;
@@ -283,15 +289,13 @@
     border-radius: 9999px;
     background: #16171c;
     color: #fdca0f;
-    font:
-        700 14px/1 'Archivo',
-        'IBM Plex Sans Arabic',
-        sans-serif;
+    font: 700 14px/1 'Archivo', 'IBM Plex Sans Arabic', sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     transform: scale(0);
     opacity: 0;
 }
+
 .draw path,
 .draw circle,
 .draw rect,
@@ -300,6 +304,7 @@
     stroke-dasharray: 220;
     stroke-dashoffset: 0;
 }
+
 .group:hover .draw path,
 .group:hover .draw circle,
 .group:hover .draw rect,
@@ -308,16 +313,20 @@
     animation: draw 0.9s cubic-bezier(0.4, 0.1, 0.2, 1) both;
     --len: 220;
 }
+
 html.lenis,
 html.lenis body {
     height: auto;
 }
+
 .lenis.lenis-smooth {
     scroll-behavior: auto !important;
 }
+
 .lenis.lenis-stopped {
     overflow: hidden;
 }
+
 .hand {
     font-family: 'Caveat', 'Aref Ruqaa', cursive;
     font-weight: 700;
@@ -325,51 +334,113 @@ html.lenis body {
     line-height: 1.1;
 }
 
+
 /* Theme switch: the new mood grows out of the toggle button as a circle */
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
 }
+
 ::view-transition-old(root) {
     z-index: 1;
 }
+
 ::view-transition-new(root) {
     z-index: 2;
 }
+
 .brd-dark img:not([data-keep]) {
     filter: brightness(0.92) contrast(1.04);
 }
 
+
 /* The turning line of text inside the hero's O */
+
 .brd-ring {
     animation: brd-spin 28s linear infinite;
 }
+
 .brd-ring-reverse {
     animation-direction: reverse;
 }
+
 @keyframes brd-spin {
     to {
         transform: rotate(360deg);
     }
 }
 
+
 /* Each piece of the ring text scatters with the dots: --spread runs from 0 (together) to 1 (apart) */
+
 .brd-ring-piece {
-    --t: clamp(
-        0,
-        calc(var(--spread, 0) * (1 + var(--lag)) - var(--lag) * 0.5),
-        1
-    );
-    transform: translate(
-            calc(var(--x) * var(--t) * 1px),
-            calc(var(--y) * var(--t) * 1px)
-        )
-        rotate(calc(var(--turn) * var(--t) * 1deg));
+    --t: clamp( 0, calc(var(--spread, 0) * (1 + var(--lag)) - var(--lag) * 0.5), 1);
+    transform: translate( calc(var(--x) * var(--t) * 1px), calc(var(--y) * var(--t) * 1px)) rotate(calc(var(--turn) * var(--t) * 1deg));
     opacity: calc(1 - 0.4 * var(--t));
 }
+
 .brd-ring-guide {
     stroke-opacity: calc(0.45 * (1 - var(--spread, 0)));
     transform-origin: 100px 100px;
     transform: scale(calc(1 + var(--spread, 0) * 0.6));
+}
+
+@keyframes mobileMenuEnter {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+.mobile-menu {
+    animation: mobileMenuEnter 450ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu {
+        animation: none;
+    }
+}
+
+@keyframes mobileMenuEnter {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+.mobile-menu {
+    animation: mobileMenuEnter 450ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu {
+        animation: none;
+    }
+}
+
+@media (max-height: 650px) {
+    .mobile-menu-link {
+        min-height: 35px;
+        font-size: clamp(19px, 5vw, 25px);
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+}
+
+@media (max-height: 520px) {
+    .mobile-menu-link {
+        min-height: 30px;
+        font-size: 19px;
+    }
 }
