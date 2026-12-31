@@ -102,7 +102,7 @@ export default function SignDetail({ code = '' }: { code?: string }) {
                             />
                         )}
                         <span className="absolute start-6 bottom-6 rounded-full bg-black px-4 py-2 font-mono text-[13px] text-yellow">
-                            ISO 7010 · {s.code}
+                            {s.code}
                         </span>
                         {items.length > 1 && (
                             <div

@@ -1,3 +1,4 @@
+
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { PostCard, ProductCard, ProjectCard } from '@/components/site/Cards';
@@ -33,6 +34,7 @@ export function ServiceList() {
     const { __ } = useLang();
     const { add, toast } = useQuote();
     const services = useServices();
+
     return (
         <Section tone="white">
             {services.map((service, i) => (
@@ -45,13 +47,18 @@ export function ServiceList() {
                         <Tag color={service.color}>
                             {service.category ?? service.title}
                         </Tag>
+
                         <Title>{service.title}</Title>
+
                         <p className="lead">{service.intro}</p>
+
                         <Checks items={service.features.slice(0, 4)} />
+
                         <div className="flex flex-wrap gap-3">
                             <Button to={`/services/${service.id}`} arrow>
                                 {__('common.view')}
                             </Button>
+
                             <Button
                                 variant="outline"
                                 onClick={() => {
@@ -60,6 +67,7 @@ export function ServiceList() {
                                         id: service.id,
                                         qty: 1,
                                     });
+
                                     toast(
                                         `${__('common.added')}: ${service.title}`,
                                     );
@@ -69,13 +77,16 @@ export function ServiceList() {
                             </Button>
                         </div>
                     </Reveal>
+
                     <Reveal className={i % 2 ? 'md:-order-1' : ''}>
                         <L
                             to={`/services/${service.id}`}
                             tabIndex={-1}
                             aria-hidden="true"
                         >
-                            <ImgFrame src={sized(service.image, 900, 680)} />
+                            <ImgFrame
+                                src={sized(service.image, 900, 680)}
+                            />
                         </L>
                     </Reveal>
                 </div>
@@ -91,7 +102,6 @@ export function ProjectGrid({ page }: SectionProps) {
     const projects = useProjects();
     const services = useServices();
 
-    // Read category from URL
     const requestedCategory =
         new URLSearchParams(url.split('?')[1] ?? '')
             .get('category') ?? 'all';
@@ -107,7 +117,6 @@ export function ProjectGrid({ page }: SectionProps) {
     const [selectedProject, setSelectedProject] =
         useState<Project | null>(null);
 
-    // Keep filters synchronized with browser navigation.
     useEffect(() => {
         setFilter(initialFilter);
     }, [initialFilter]);
@@ -162,7 +171,9 @@ export function PostGrid({ page }: SectionProps) {
     const { __ } = useLang();
     const posts = usePosts();
     const { postCategories = [] } = useCollections();
+
     const [filter, setFilter] = useState('all');
+
     return (
         <Section>
             <Chips
@@ -177,9 +188,12 @@ export function PostGrid({ page }: SectionProps) {
                     ]),
                 ]}
             />
+
             <div className="grid gap-6 md:grid-cols-3">
                 {posts
-                    .filter((p) => filter === 'all' || p.cat === filter)
+                    .filter(
+                        (p) => filter === 'all' || p.cat === filter,
+                    )
                     .map((post) => (
                         <PostCard key={post.id} post={post} />
                     ))}
@@ -193,39 +207,64 @@ type Filters = Record<FilterKey, string[]>;
 
 /** Page numbers to show: first, last and the ones around the current page (0 = gap). */
 const pageList = (current: number, pages: number): number[] => {
-    const keep = new Set([1, pages, current - 1, current, current + 1]);
+    const keep = new Set([
+        1,
+        pages,
+        current - 1,
+        current,
+        current + 1,
+    ]);
+
     const out: number[] = [];
+
     for (let n = 1; n <= pages; n++) {
-        if (keep.has(n)) out.push(n);
-        else if (out[out.length - 1] !== 0) out.push(0);
+        if (keep.has(n)) {
+            out.push(n);
+        } else if (out[out.length - 1] !== 0) {
+            out.push(0);
+        }
     }
+
     return out;
 };
 
 /** The address of one catalogue page: the server reads the filters and the page from it. */
 const catalogueQuery = (f: Filters, page: number) => {
     const q = new URLSearchParams();
+
     (['type', 'mat', 'sec'] as const).forEach((k) =>
         f[k].forEach((v) => q.append(`${k}[]`, v)),
     );
+
     if (page > 1) q.set('page', String(page));
+
     const text = q.toString();
+
     return text ? `?${text}` : '';
 };
 
-/** The sign catalogue with its filters. Filtering and paging are done by the server. */
+/** The sign catalogue with responsive filters. */
+
 export function SignCatalogue({ page }: SectionProps) {
     const { __ } = useLang();
     const { url } = usePage();
+
     const path = url.split('?')[0];
+
     const signs = useSigns();
     const meta = useSignMeta();
     const info = useSignPage();
+
     const [f, setF] = useState<Filters>(info.filters);
+    const [filtersOpen, setFiltersOpen] = useState(false);
+
     const top = useRef<HTMLDivElement>(null);
+
     const key = JSON.stringify(info.filters);
-    // follow the address when it changes (back button, links)
-    useEffect(() => setF(info.filters), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        setF(info.filters);
+    }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const visit = (next: Filters, n = 1) =>
         router.get(
@@ -237,6 +276,7 @@ export function SignCatalogue({ page }: SectionProps) {
                 only: ['collections'],
             },
         );
+
     const toggle = (group: FilterKey, v: string) => {
         const next = {
             ...f,
@@ -244,54 +284,205 @@ export function SignCatalogue({ page }: SectionProps) {
                 ? f[group].filter((x) => x !== v)
                 : [...f[group], v],
         };
+
         setF(next);
         visit(next);
     };
-    const pageHref = (n: number) => path + catalogueQuery(info.filters, n);
-    const scrollTop = () =>
-        top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const linkClass =
-        'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] border-2 border-fg px-3 text-[15px] no-underline';
+
+    const clearFilters = () => {
+        const empty: Filters = {
+            type: [],
+            mat: [],
+            sec: [],
+        };
+
+        setF(empty);
+        visit(empty);
+    };
+
+    const activeFilterCount =
+        f.type.length + f.mat.length + f.sec.length;
+
     const options = (terms: typeof meta.types) =>
         terms.map((t): [string, string] => [t.id, t.label]);
-    const groups: Array<[FilterKey, string, Array<[string, string]>]> = [
+
+    const groups: Array<
+        [FilterKey, string, Array<[string, string]>]
+    > = [
         ['type', __('signs.page.type'), options(meta.types)],
         ['mat', __('signs.page.material'), options(meta.materials)],
         ['sec', __('signs.page.sector'), options(meta.sectors)],
     ];
 
+    const scrollTop = () =>
+        top.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+
+    const pageHref = (n: number) =>
+        path + catalogueQuery(info.filters, n);
+
+    const linkClass =
+        'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] border-2 border-fg px-3 text-[15px] no-underline';
+
     return (
         <Section>
-            <div className="grid items-start gap-10 lg:grid-cols-[260px_1fr]">
-                <aside
-                    aria-label={page.title}
-                    className="grid gap-7 rounded-[10px] border-2 border-fg p-6 lg:sticky lg:top-24"
-                >
-                    {groups.map(([key, legend, opts]) => (
-                        <fieldset key={key} className="grid gap-2.5">
-                            <legend className="mb-2.5 font-mono text-xs tracking-[.12em] text-dim uppercase rtl:font-arabic">
-                                {legend}
-                            </legend>
-                            {opts.map(([v, label]) => (
-                                <label
-                                    key={v}
-                                    className="flex min-h-7 cursor-pointer items-center gap-2.5 text-[15px]"
+            <div className="grid items-start gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
+
+                {/* Filters */}
+                <div className="min-w-0">
+
+                    {/* Mobile / Tablet toggle */}
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setFiltersOpen((v) => !v)
+                        }
+                        aria-expanded={filtersOpen}
+                        aria-controls="sign-filters"
+                        className="mb-4 flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-start transition-colors hover:border-orange lg:hidden"
+                    >
+                        <span className="flex min-w-0 items-center gap-3">
+                            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface2 text-orange">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                    className="size-5"
                                 >
-                                    <input
-                                        type="checkbox"
-                                        className="h-[18px] w-[18px] accent-orange"
-                                        checked={f[key].includes(v)}
-                                        onChange={() => toggle(key, v)}
-                                    />
-                                    {label}
+                                    <path d="M4 7h16M7 12h10M10 17h4" />
+                                </svg>
+                            </span>
+
+                            <span>
+                                <span className="block text-sm font-bold">
+                                    {page.title}
+                                </span>
+
+                                <span className="mt-1 block text-xs text-dim">
+                                    {activeFilterCount > 0
+                                        ? `${activeFilterCount} active filters`
+                                        : 'Choose your filters'}
+                                </span>
+                            </span>
+
+                            {activeFilterCount > 0 && (
+                                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-orange text-xs font-bold text-black">
+                                    {activeFilterCount}
+                                </span>
+                            )}
+                        </span>
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            className={`size-5 shrink-0 transition-transform duration-300 ${
+                                filtersOpen ? 'rotate-180' : ''
+                            }`}
+                        >
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    {/* Filter panel */}
+                    <aside
+                        id="sign-filters"
+                        aria-label={page.title}
+                        className={`${
+                            filtersOpen ? 'grid' : 'hidden'
+                        } content-start gap-6 rounded-xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:grid lg:p-6`}
+                    >
+                        <div className="flex items-center justify-between gap-3">
+                            <h3 className="font-display text-sm font-bold">
+                                {page.title}
+                            </h3>
+
+                            {activeFilterCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={clearFilters}
+                                    className="text-xs font-semibold text-orange underline underline-offset-4 hover:text-fg"
+                                >
+                                    Clear all
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Individual select menus */}
+                        {groups.map(([groupKey, legend, opts]) => (
+                            <div
+                                key={groupKey}
+                                className="grid gap-2"
+                            >
+                                <label
+                                    htmlFor={`filter-${groupKey}`}
+                                    className="font-mono text-xs tracking-[.12em] text-dim uppercase rtl:font-arabic"
+                                >
+                                    {legend}
                                 </label>
-                            ))}
-                        </fieldset>
-                    ))}
-                </aside>
-                <div ref={top} className="scroll-mt-24">
+
+                                <div className="relative">
+                                    <select
+                                        id={`filter-${groupKey}`}
+                                        value={f[groupKey][0] ?? ''}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+
+                                            const next = {
+                                                ...f,
+                                                [groupKey]: value
+                                                    ? [value]
+                                                    : [],
+                                            };
+
+                                            setF(next);
+                                            visit(next);
+                                        }}
+                                        className="min-h-12 w-full appearance-none rounded-lg border border-line bg-surface px-4 pe-10 text-sm text-fg outline-none transition-colors focus:border-orange"
+                                    >
+                                        <option value="">
+                                            {__('common.all')} {legend}
+                                        </option>
+
+                                        {opts.map(([value, label]) => (
+                                            <option
+                                                key={value}
+                                                value={value}
+                                            >
+                                                {label}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.8"
+                                        className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-dim"
+                                    >
+                                        <path d="m6 9 6 6 6-6" />
+                                    </svg>
+                                </div>
+                            </div>
+                        ))}
+                    </aside>
+                </div>
+
+                {/* Catalogue */}
+                <div
+                    ref={top}
+                    className="min-w-0 scroll-mt-24"
+                >
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                        <Title level="panel">{__('signs.page.allSigns')}</Title>
+                        <Title level="panel">
+                            {__('signs.page.allSigns')}
+                        </Title>
+
                         <span
                             aria-live="polite"
                             className="font-mono text-[13px] text-dim rtl:font-arabic"
@@ -302,18 +493,21 @@ export function SignCatalogue({ page }: SectionProps) {
                             })}
                         </span>
                     </div>
+
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
                         {signs.map((x) => (
-                            <ProductCard key={x.code} sign={x} />
+                            <ProductCard
+                                key={x.code}
+                                sign={x}
+                            />
                         ))}
                     </div>
+
+                    {/* Pagination */}
                     {info.last > 1 && (
                         <nav
-                            aria-label={__('signs.page.pageLabel', {
-                                current: info.current,
-                                last: info.last,
-                            })}
                             className="mt-10 flex flex-wrap items-center justify-center gap-2"
+                            aria-label="Pagination"
                         >
                             {info.current > 1 ? (
                                 <Link
@@ -327,41 +521,44 @@ export function SignCatalogue({ page }: SectionProps) {
                                     {__('signs.page.prev')}
                                 </Link>
                             ) : (
-                                <span
-                                    aria-disabled="true"
-                                    className={`${linkClass} cursor-not-allowed opacity-40`}
-                                >
+                                <span className={`${linkClass} cursor-not-allowed opacity-40`}>
                                     {__('signs.page.prev')}
                                 </span>
                             )}
-                            {pageList(info.current, info.last).map((n, i) =>
-                                n === 0 ? (
-                                    <span
-                                        key={`gap${i}`}
-                                        aria-hidden="true"
-                                        className="px-1 text-dim"
-                                    >
-                                        …
-                                    </span>
-                                ) : (
-                                    <Link
-                                        key={n}
-                                        href={pageHref(n)}
-                                        preserveState
-                                        preserveScroll
-                                        only={['collections']}
-                                        onSuccess={scrollTop}
-                                        aria-current={
-                                            n === info.current
-                                                ? 'page'
-                                                : undefined
-                                        }
-                                        className={`${linkClass} ${n === info.current ? 'bg-fg text-surface' : ''}`}
-                                    >
-                                        {n}
-                                    </Link>
-                                ),
+
+                            {pageList(info.current, info.last).map(
+                                (n, i) =>
+                                    n === 0 ? (
+                                        <span
+                                            key={`gap${i}`}
+                                            className="px-1 text-dim"
+                                        >
+                                            …
+                                        </span>
+                                    ) : (
+                                        <Link
+                                            key={n}
+                                            href={pageHref(n)}
+                                            preserveState
+                                            preserveScroll
+                                            only={['collections']}
+                                            onSuccess={scrollTop}
+                                            aria-current={
+                                                n === info.current
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            className={`${linkClass} ${
+                                                n === info.current
+                                                    ? 'bg-fg text-surface'
+                                                    : ''
+                                            }`}
+                                        >
+                                            {n}
+                                        </Link>
+                                    ),
                             )}
+
                             {info.current < info.last ? (
                                 <Link
                                     href={pageHref(info.current + 1)}
@@ -374,10 +571,7 @@ export function SignCatalogue({ page }: SectionProps) {
                                     {__('signs.page.next')}
                                 </Link>
                             ) : (
-                                <span
-                                    aria-disabled="true"
-                                    className={`${linkClass} cursor-not-allowed opacity-40`}
-                                >
+                                <span className={`${linkClass} cursor-not-allowed opacity-40`}>
                                     {__('signs.page.next')}
                                 </span>
                             )}
@@ -388,3 +582,4 @@ export function SignCatalogue({ page }: SectionProps) {
         </Section>
     );
 }
+
