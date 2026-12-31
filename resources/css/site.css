@@ -133,7 +133,18 @@
         @apply mx-auto w-full max-w-site px-5;
     }
     .brd-site .eyebrow {
-        @apply inline-flex items-center gap-2.5 font-mono text-[13px] font-medium tracking-[.12em] text-orange uppercase before: h-0.5 before: w-[22px] before: bg-current before: content-[''] rtl: font-arabic;
+        @apply inline-flex items-center gap-2.5 font-mono text-[13px] font-medium tracking-[.12em] text-orange uppercase;
+    }
+    .brd-site .eyebrow::before {
+        content: '';
+        display: inline-block;
+        width: 22px;
+        height: 2px;
+        background: currentColor;
+        flex-shrink: 0;
+    }
+    [dir='rtl'] .brd-site .eyebrow {
+        @apply font-arabic;
     }
     .brd-site .lead {
         @apply max-w-[60ch] text-lead text-dim;
@@ -146,10 +157,19 @@
         background: repeating-linear-gradient( 45deg, var(--color-yellow) 0 18px, var(--color-black) 18px 36px);
     }
     .brd-site .field-input {
-        @apply w-full rounded-[10px] border-2 border-line bg-surface p-3.5 font-body text-base text-fg focus: border-orange focus: outline-none rtl: font-arabic;
+        @apply w-full rounded-[10px] border-2 border-line bg-surface p-3.5 font-body text-base text-fg;
+    }
+    .brd-site .field-input:focus {
+        @apply border-orange outline-none;
+    }
+    [dir='rtl'] .brd-site .field-input {
+        @apply font-arabic;
     }
     .brd-site .field-label {
-        @apply font-display text-[13px] font-bold tracking-[.05em] uppercase rtl: font-arabic;
+        @apply font-display text-[13px] font-bold tracking-[.05em] uppercase;
+    }
+    [dir='rtl'] .brd-site .field-label {
+        @apply font-arabic;
     }
 }
 
