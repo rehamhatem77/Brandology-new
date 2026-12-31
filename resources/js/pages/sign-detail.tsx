@@ -58,7 +58,7 @@ export default function SignDetail({ code = '' }: { code?: string }) {
         toast(`${__('common.added')}: ${s.code} × ${q}`);
     };
     const rows = [
-        [d.std, `ISO 7010 · ${s.code}`],
+        [d.std, `${s.code}`],
         [d.type, type?.label],
         [d.shape, type?.description],
         [

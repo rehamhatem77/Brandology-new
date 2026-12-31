@@ -195,7 +195,7 @@ export function ProductCard({
             </L>
             <div className="grid content-start gap-2 p-[18px]">
                 <code className="font-mono text-xs text-dim">
-                    ISO 7010 · {sign.code}
+                   {sign.code}
                 </code>
                 <Title level="item">
                     <L
